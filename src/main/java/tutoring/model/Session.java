@@ -1,33 +1,62 @@
 package tutoring.model;
-
-import tutoring.exception.SessionFullException;
-
-import java.util.ArrayList;
+import tutoring.exception.SessionFullException; 
 import java.util.List;
+import java.util.ArrayList;
 
 public abstract class Session{
-    private int id;
-    private String status;
-    private Tutor tutor;
-    private List<Tutee> tutees=new ArrayList<>();
-    private Subject subject;
-    private TimeSlot slot;
+private  String id;
+private String status;
+private String tutor;
+private String subject;
+private boolean slot;
+private List<Tutee> participants;
 
-    public Session(int id,String status,Tutor tutor,Subject subject,TimeSlot slot){
-        this.id=id;
-        this.status=status;
-        this.tutor=tutor;
-        this.subject=subject;
-        this.slot=slot;
-        this.tutees=new ArrayList<>(); }
+public abstract int maxParticipants();
 
-    public void addTutee(Tutee t1) throws SessionFullException{
-        if(tutees.size()>=maxParticipants()){ throw new SessionFullException("Session is full"); }
-        tutees.add(t1); }
+public abstract boolean validate();
 
-    public void cancel(){
-        this.status="CANCELLED"; }
+public abstract int durationMinutes();
 
-    public abstract int maxParticipants();
-    public abstract boolean validate();
-    public abstract int durationMinutes(); }
+public Session(String id,String status,String tutor,String subject,boolean slot,List<Tutee> participants)
+{this.id=id;
+this.status=status;
+this.tutor=tutor;
+this.subject=subject;
+this.slot=slot;
+if (participants == null) {
+        this.participants = new ArrayList<>();
+    } else {
+        this.participants = participants;
+    }
+}
+
+public void addTutee(Tutee t){
+    if(participants.size()>=maxParticipants()){
+        throw new SessionFullException("Session is full");
+    }
+    participants.add(t);
+}
+
+public void cancel(){
+    status= "cancelled";
+}
+public String getID(){
+    return id;
+}
+public String getStatus(){
+    return status;
+}
+public String getTutor(){
+    return tutor;
+}
+public List<Tutee> getTutees(){
+    return participants;
+}
+
+public String getSubject(){
+    return subject;
+}
+public boolean getSlot(){
+    return slot;
+}
+}
