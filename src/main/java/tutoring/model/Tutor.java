@@ -1,14 +1,31 @@
 package tutoring.model;
 
-// A tutor is a student who teaches sessions.
-public class Tutor extends User {
+public class Tutor {
+    private int id;
+    private String name;
+    private String email;
+    private String password;
 
-    public Tutor(int id, String name, String email, String passwordHash) {
-        super(id, name, email, passwordHash);
+    public Tutor(int id, String name, String email, String password) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+        this.password = password;
     }
 
-    @Override
-    public String getRole() {
-        return "Tutor";
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public boolean login(String pw) {
+        return this.password != null && this.password.equals(pw);
     }
 }
