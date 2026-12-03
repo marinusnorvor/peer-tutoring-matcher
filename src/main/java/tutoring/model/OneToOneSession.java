@@ -1,17 +1,27 @@
 package tutoring.model;
+import java.util.List;
 
 public class OneToOneSession extends Session{
-    public OneToOneSession(int id,String status,Tutor tutor,Subject subject,TimeSlot slot){
-        super(id,status,tutor,subject,slot); }
-
+    public OneToOneSession(String id, String status, String tutor, String subject, boolean slot, List<Tutee> participants) {
+    super(id, status, tutor, subject, slot, participants);
+}
+    
     @Override
-    public int maxParticipants(){
-        return 1; }
-
+    public  int maxParticipants(){
+        return 1;
+    }
     @Override
     public boolean validate(){
-        return true; }
-
+        if(getTutees().size()== 1){
+            return true;
+        }
+            return false;}
+    
     @Override
     public int durationMinutes(){
-        return 60; } }
+        return 60;
+    }
+
+    }  
+
+   

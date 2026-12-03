@@ -1,5 +1,7 @@
 package tutoring.exception;
 
-// Thrown when a session has no free places left.
-public class SessionFullException extends Exception {
+public class SessionFullException extends RuntimeException {
+    public SessionFullException(String message) {
+        super(message);
+    }
 }
