@@ -1,7 +1,14 @@
 package tutoring.model;
 
+import tutoring.exception.BookingConflictException;
+import tutoring.service.Matcher;
+
+import java.util.ArrayList;
+import java.util.List;
+
 // A tutee is a student who books sessions.
 public class Tutee extends User {
+    private List<Session> bookings = new ArrayList<>();
 
     public Tutee(int id, String name, String email, String passwordHash) {
         super(id, name, email, passwordHash);
@@ -10,5 +17,33 @@ public class Tutee extends User {
     @Override
     public String getRole() {
         return "Tutee";
+    }
+
+    // Asks the matcher to book a one-to-one session with this tutor.
+    public Session requestSession(Matcher matcher, Tutor tutor, Subject subject, TimeSlot slot)
+            throws BookingConflictException {
+        return matcher.bookSession(this, tutor, subject, slot);
+    }
+
+    public void cancelBooking(Matcher matcher, Session s) {
+        matcher.cancelSession(s);
+    }
+
+    // The sessions this tutee is booked on that are not cancelled.
+    public List<Session> viewBookings() {
+        List<Session> active = new ArrayList<>();
+        for (Session s : bookings) {
+            if (!s.isCancelled()) {
+                active.add(s);
+            }
+        }
+        return active;
+    }
+
+    // Called by Session.addTutee() so both sides know about the booking.
+    void addBooking(Session s) {
+        if (!bookings.contains(s)) {
+            bookings.add(s);
+        }
     }
 }

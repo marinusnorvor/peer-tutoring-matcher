@@ -27,5 +27,10 @@ public abstract class User {
      public String getPasswordHash() {
         return passwordHash;
     }
+
+    // True if the password typed in matches this user's password.
+    public boolean login(String password) {
+        return passwordHash != null && passwordHash.equals(password);
+    }
      public abstract String getRole();
 }
