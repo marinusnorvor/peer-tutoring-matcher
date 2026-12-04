@@ -1,25 +1,79 @@
-package model;
+package tutoring.model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
-public class ExamPrepSession extends Session{
-    private String examDate="2026-12-10";
-    private List<String> topics=new ArrayList<>();
+/** Revision session before an exam, covering a list of topics. Up to 10 tutees. */
+public class ExamPrepSession extends Session {
+    private static final int MAX_PARTICIPANTS = 10;
+    private LocalDate examDate;
+    private List<String> topics;
 
-    public ExamPrepSession(int id,String status,Tutor tutor,Subject subject,TimeSlot slot,String examDate,List<String> topics){
-        super(id,status,tutor,subject,slot);
-        this.examDate=examDate;
-        if(topics!=null){ this.topics=topics; } }
+    /**
+     * @param examDate date of the exam
+     * @param topics   topics to cover, like Inheritance and Polymorphism
+     */
+    public ExamPrepSession(int id, String status, Tutor tutor, Subject subject, TimeSlot slot,
+                           LocalDate examDate, List<String> topics) {
+        super(id, status, tutor, subject, slot);
+        this.examDate = examDate;
+        this.topics = (topics == null) ? new ArrayList<>() : topics;
+    }
+
+    public LocalDate getExamDate() {
+        return examDate;
+    }
+
+    public List<String> getTopics() {
+        return topics;
+    }
 
     @Override
-    public int maxParticipants(){
-        return 10; }
+    public int maxParticipants() {
+        return MAX_PARTICIPANTS;
+    }
 
     @Override
-    public boolean validate(){
-        return true; }
+    public boolean validate() {
+        return getTutees().size() >= 1 && getTutees().size() <= maxParticipants();
+    }
 
     @Override
-    public int durationMinutes(){
-        return 90; } }
+    public int durationMinutes() {
+        return TimeSlot.SESSION_MINUTES;
+    }
+
+    @Override
+    public String getTypeName() {
+        return "Exam prep";
+    }
+
+    // Saving
+    // EXAM_PREP|id|status|tutorId|subjectCode|subjectName|day|start|end|tuteeIds|examDate|topic1;topic2
+
+    @Override
+    protected String typeCode() {
+        return "EXAM_PREP";
+    }
+
+    @Override
+    protected String extraFields() {
+        return "|" + examDate + "|" + String.join(";", topics);
+    }
+
+    @Override
+    public ExamPrepSession fromFileString(String line) {
+        String[] f = fields(line);
+        Tutor tutor = tutorFrom(f);
+        List<String> topicList = new ArrayList<>();
+        if (!f[11].isEmpty()) {
+            topicList.addAll(Arrays.asList(f[11].split(";")));
+        }
+        ExamPrepSession s = new ExamPrepSession(idFrom(f), f[2], tutor, subjectFrom(f), slotFrom(f, tutor),
+                LocalDate.parse(f[10]), topicList);
+        s.addTuteesFrom(f);
+        return s;
+    }
+}

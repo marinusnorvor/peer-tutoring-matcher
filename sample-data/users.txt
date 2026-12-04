@@ -1,0 +1,9 @@
+# Sample users for the Peer Tutoring Matcher.
+# Format: ROLE|id|name|email|passwordHash|subjects|freeSlots   (subjects and slots only for tutors)
+#   subjects: code:name;code:name      slots: day,start,end;day,start,end  (each slot is 30 minutes)
+TUTOR|1|Kofi Mensah|kofi.mensah@example.com|pass123|CS213:Object-Oriented Programming;MATH141:Calculus I|Monday,10:00,10:30;Monday,10:30,11:00;Monday,14:00,14:30;Monday,14:30,15:00;Thursday,10:00,10:30;Thursday,10:30,11:00
+TUTOR|2|Esi Boateng|esi.boateng@example.com|pass123|MATH141:Calculus I;ECON101:Principles of Economics|Tuesday,14:00,14:30;Tuesday,14:30,15:00;Wednesday,09:00,09:30;Wednesday,09:30,10:00;Thursday,13:00,13:30;Thursday,13:30,14:00
+TUTOR|3|Yaw Darko|yaw.darko@example.com|pass123|CS213:Object-Oriented Programming;CS222:Data Structures|Wednesday,11:00,11:30;Wednesday,11:30,12:00;Friday,16:00,16:30;Friday,16:30,17:00;Friday,17:00,17:30
+TUTEE|4|Ama Owusu|ama.owusu@example.com|pass123
+TUTEE|5|Kwame Asante|kwame.asante@example.com|pass123
+TUTEE|6|Abena Adjei|abena.adjei@example.com|pass123

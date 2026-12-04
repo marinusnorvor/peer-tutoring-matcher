@@ -1,5 +1,8 @@
 package tutoring.exception;
 
-// Thrown when a username or password is wrong.
+/** Thrown when the email or password is wrong. */
 public class InvalidLoginException extends Exception {
+    public InvalidLoginException(String message) {
+        super(message);
+    }
 }

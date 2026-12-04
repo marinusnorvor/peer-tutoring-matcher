@@ -1,0 +1,8 @@
+# Sample sessions for the Peer Tutoring Matcher.
+# Format: TYPE|id|status|tutorId|subjectCode|subjectName|day|startTime|endTime|tuteeIds
+#   GROUP adds:     |maxSize
+#   EXAM_PREP adds: |examDate|topic1;topic2
+ONE_TO_ONE|1|BOOKED|1|CS213|Object-Oriented Programming|Monday|10:00|10:30|4
+GROUP|2|BOOKED|2|MATH141|Calculus I|Tuesday|14:00|14:30|4,5|5
+EXAM_PREP|3|BOOKED|3|CS213|Object-Oriented Programming|Friday|16:00|16:30|5,6|2026-12-10|Inheritance;Polymorphism;Exceptions
+ONE_TO_ONE|4|CANCELLED|2|ECON101|Principles of Economics|Wednesday|09:00|09:30|6
