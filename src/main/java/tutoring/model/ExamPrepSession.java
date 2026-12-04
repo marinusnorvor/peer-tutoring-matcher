@@ -1,39 +1,42 @@
-// ===== tutoring.model/ExamPrepSession =====
 package tutoring.model;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
-// TODO: fields: examDate, topics
-public class ExamPrepSession extends Session{
+
+// A longer revision session before an exam, covering a list of topics.
+public class ExamPrepSession extends Session {
     private static final int MAX_PARTICIPANTS = 10;
     private LocalDate examDate;
     private List<String> topics;
 
-// TODO: constructor calls super(...)
-public ExamPrepSession(String id,String status,String tutor,String subject,boolean slot,List<Tutee> participants,LocalDate examDate,List<String> topics){
-    super(id,status,tutor,subject,slot,participants);
-    this.examDate=examDate;
-    this.topics=topics;
-}
-// TODO: getExamDate() and getTopics()
-public LocalDate getExamDate(){
-    return examDate;
-}
-public List<String> getTopics(){
-    return topics;
-}
-// TODO: the three overridden methods (this is the last one to polish)
-@Override
-public int maxParticipants(){
-    return MAX_PARTICIPANTS;
-}
-@Override
-public boolean validate(){
-    if(getTutees().size()>=1 && getTutees().size()<=maxParticipants()){
-        return true;
+    public ExamPrepSession(int id, String status, Tutor tutor, Subject subject, TimeSlot slot,
+                           LocalDate examDate, List<String> topics) {
+        super(id, status, tutor, subject, slot);
+        this.examDate = examDate;
+        this.topics = (topics == null) ? new ArrayList<>() : topics;
     }
-    return false;}
-@Override
-public int durationMinutes(){
-        return 60;
+
+    public LocalDate getExamDate() {
+        return examDate;
+    }
+
+    public List<String> getTopics() {
+        return topics;
+    }
+
+    @Override
+    public int maxParticipants() {
+        return MAX_PARTICIPANTS;
+    }
+
+    @Override
+    public boolean validate() {
+        return getTutees().size() >= 1 && getTutees().size() <= maxParticipants();
+    }
+
+    @Override
+    public int durationMinutes() {
+        return 90;
     }
 }

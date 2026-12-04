@@ -1,62 +1,78 @@
 package tutoring.model;
-import tutoring.exception.SessionFullException; 
-import java.util.List;
+
+import tutoring.exception.SessionFullException;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
-public abstract class Session{
-private  String id;
-private String status;
-private String tutor;
-private String subject;
-private boolean slot;
-private List<Tutee> participants;
+// A tutoring session between one tutor and one or more tutees.
+// Each kind of session decides its own size, rules and length.
+public abstract class Session {
+    private int id;
+    private String status;
+    private Tutor tutor;
+    private Subject subject;
+    private TimeSlot slot;
+    private List<Tutee> participants = new ArrayList<>();
 
-public abstract int maxParticipants();
-
-public abstract boolean validate();
-
-public abstract int durationMinutes();
-
-public Session(String id,String status,String tutor,String subject,boolean slot,List<Tutee> participants)
-{this.id=id;
-this.status=status;
-this.tutor=tutor;
-this.subject=subject;
-this.slot=slot;
-if (participants == null) {
-        this.participants = new ArrayList<>();
-    } else {
-        this.participants = participants;
+    public Session(int id, String status, Tutor tutor, Subject subject, TimeSlot slot) {
+        this.id = id;
+        this.status = status;
+        this.tutor = tutor;
+        this.subject = subject;
+        this.slot = slot;
     }
-}
 
-public void addTutee(Tutee t){
-    if(participants.size()>=maxParticipants()){
-        throw new SessionFullException("Session is full");
+    public abstract int maxParticipants();
+
+    public abstract boolean validate();
+
+    public abstract int durationMinutes();
+
+    // Adds a tutee, unless the session already has as many as it allows.
+    public void addTutee(Tutee t) {
+        if (participants.size() >= maxParticipants()) {
+            throw new SessionFullException("Session is full");
+        }
+        participants.add(t);
+        t.addBooking(this);
     }
-    participants.add(t);
-}
 
-public void cancel(){
-    status= "cancelled";
-}
-public String getID(){
-    return id;
-}
-public String getStatus(){
-    return status;
-}
-public String getTutor(){
-    return tutor;
-}
-public List<Tutee> getTutees(){
-    return participants;
-}
+    // Marks the session as cancelled and frees its time slot.
+    public void cancel() {
+        status = "CANCELLED";
+        if (slot != null) {
+            slot.release();
+        }
+    }
 
-public String getSubject(){
-    return subject;
-}
-public boolean getSlot(){
-    return slot;
-}
+    public boolean isCancelled() {
+        return "CANCELLED".equals(status);
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public Tutor getTutor() {
+        return tutor;
+    }
+
+    public Subject getSubject() {
+        return subject;
+    }
+
+    public TimeSlot getSlot() {
+        return slot;
+    }
+
+    // Read-only, so tutees can only be added through addTutee().
+    public List<Tutee> getTutees() {
+        return Collections.unmodifiableList(participants);
+    }
 }
