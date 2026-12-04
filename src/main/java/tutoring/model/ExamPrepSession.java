@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** A longer revision session before an exam, covering a list of topics. */
+/** A revision session before an exam, covering a list of topics. Up to 10 tutees can join. */
 public class ExamPrepSession extends Session {
     private static final int MAX_PARTICIPANTS = 10;
     private LocalDate examDate;
@@ -42,7 +42,12 @@ public class ExamPrepSession extends Session {
 
     @Override
     public int durationMinutes() {
-        return 90;
+        return TimeSlot.SESSION_MINUTES;
+    }
+
+    @Override
+    public String getTypeName() {
+        return "Exam prep";
     }
 
     // ===================== Savable =====================

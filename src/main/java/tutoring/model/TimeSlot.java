@@ -10,6 +10,9 @@ package tutoring.model;
  * block Esi's slot at the same time. Use sameTime() to compare the times only.
  */
 public class TimeSlot {
+    /** Every session is 30 minutes, so a tutor's free time is cut into slots of this length. */
+    public static final int SESSION_MINUTES = 30;
+
     private String day;
     private String startTime;
     private String endTime;
@@ -80,11 +83,16 @@ public class TimeSlot {
                 && toMinutes(endTime) == toMinutes(other.endTime);
     }
 
+    /** How long the slot is, in minutes. 10:00-11:00 gives 60. */
+    public int lengthMinutes() {
+        return toMinutes(endTime) - toMinutes(startTime);
+    }
+
     /**
      * Turns "9:30" or "09:30" into minutes after midnight (570).
      * Throws an error with a clear message if the time is not written correctly.
      */
-    private static int toMinutes(String time) {
+    public static int toMinutes(String time) {
         if (time == null || !time.trim().matches("\\d{1,2}:\\d{2}")) {
             throw new IllegalArgumentException("Write times like 09:30 (got \"" + time + "\").");
         }
@@ -95,6 +103,11 @@ public class TimeSlot {
             throw new IllegalArgumentException(time + " is not a real time.");
         }
         return hours * 60 + minutes;
+    }
+
+    /** The opposite of toMinutes(): 570 becomes "09:30". */
+    public static String toTime(int minutes) {
+        return String.format("%02d:%02d", minutes / 60, minutes % 60);
     }
 
     @Override

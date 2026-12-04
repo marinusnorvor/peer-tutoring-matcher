@@ -165,6 +165,29 @@ public class MatcherTest {
                 LocalDate.of(2026, 12, 10), List.of("Inheritance"));
         matcher.joinSession(ama, exam);
         assertTrue(exam.validate());
-        assertEquals(90, exam.durationMinutes());
+        assertEquals(30, exam.durationMinutes());
+    }
+
+    @Test
+    public void subjectListOnlyHasSubjectsSomeoneTeaches() {
+        Subject maths = new Subject("MATH141", "Calculus I");
+        kofi.addSubject(maths);
+        matcher.updateTutor(kofi);
+        assertEquals(2, matcher.getSubjects().size());
+        assertEquals("CS213", matcher.getSubjects().get(0).getCode());
+
+        kofi.removeSubject(maths);
+        matcher.updateTutor(kofi);
+        assertEquals(1, matcher.getSubjects().size());
+    }
+
+    @Test
+    public void bookedSlotShowsItsSession() throws Exception {
+        TimeSlot kofisSlot = kofi.findSlot(monday10());
+        assertEquals(null, matcher.findSessionAt(kofisSlot));
+        Session s = matcher.bookSession(ama, kofi, oop, monday10());
+        assertEquals(s, matcher.findSessionAt(kofisSlot));
+        matcher.cancelSession(s);
+        assertEquals(null, matcher.findSessionAt(kofisSlot));
     }
 }

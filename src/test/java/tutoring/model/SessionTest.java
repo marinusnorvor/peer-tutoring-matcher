@@ -47,7 +47,8 @@ public class SessionTest {
         ExamPrepSession s = new ExamPrepSession(1, "BOOKED", tutor, oop, slot(),
                 LocalDate.of(2026, 12, 10), List.of("Inheritance"));
         assertEquals(10, s.maxParticipants());
-        assertEquals(90, s.durationMinutes());
+        assertEquals(30, s.durationMinutes());
+        assertEquals("Exam prep", s.getTypeName());
         assertEquals("Inheritance", s.getTopics().get(0));
     }
 
@@ -81,5 +82,26 @@ public class SessionTest {
         assertTrue(a.overlaps(new TimeSlot("monday", "10:30", "11:30")));
         assertFalse(a.overlaps(new TimeSlot("Monday", "11:00", "12:00")));
         assertFalse(a.overlaps(new TimeSlot("Tuesday", "10:00", "11:00")));
+    }
+
+    @Test
+    public void freeTimeIsCutIntoThirtyMinuteSlots() {
+        tutor.addFreeTime("Monday", "10:00", "11:30");
+        assertEquals(3, tutor.getSlots().size());
+        assertEquals("Monday 10:00-10:30", tutor.getSlots().get(0).toString());
+        assertEquals("Monday 11:00-11:30", tutor.getSlots().get(2).toString());
+    }
+
+    @Test
+    public void freeTimeMustBeInStepsOfThirtyMinutes() {
+        assertThrows(IllegalArgumentException.class, () -> tutor.addFreeTime("Monday", "10:00", "10:45"));
+        assertEquals(0, tutor.getSlots().size());
+    }
+
+    @Test
+    public void overlappingFreeTimeAddsNothing() {
+        tutor.addFreeTime("Monday", "10:00", "11:00");
+        assertThrows(IllegalArgumentException.class, () -> tutor.addFreeTime("Monday", "09:00", "10:30"));
+        assertEquals(2, tutor.getSlots().size());
     }
 }

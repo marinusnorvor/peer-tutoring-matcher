@@ -53,8 +53,11 @@ public abstract class Session implements Savable {
      */
     public abstract boolean validate();
 
-    /** The normal length of this kind of session, in minutes. */
+    /** The length of this kind of session, in minutes. */
     public abstract int durationMinutes();
+
+    /** The name shown on screen, e.g. "One-to-one". Each subclass gives its own. */
+    public abstract String getTypeName();
 
     /** Adds a tutee, unless the session already has as many as it allows. */
     public void addTutee(Tutee t) {

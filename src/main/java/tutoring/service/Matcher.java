@@ -77,6 +77,21 @@ public class Matcher {
     }
 
     /**
+     * Every subject that at least one tutor teaches, sorted by code.
+     * The tutee screen shows these in a drop-down, so tutees don't need to know the codes.
+     */
+    public List<Subject> getSubjects() {
+        List<Subject> subjects = new ArrayList<>();
+        for (Subject s : tutorsBySubject.keySet()) {
+            if (!tutorsBySubject.get(s).isEmpty()) {
+                subjects.add(s);
+            }
+        }
+        subjects.sort((a, b) -> a.getCode().compareTo(b.getCode()));
+        return subjects;
+    }
+
+    /**
      * A tutor can remove a free time, but not one that is already booked.
      *
      * @throws BookingConflictException if a session is using that slot
@@ -221,6 +236,16 @@ public class Matcher {
 
     public Set<TimeSlot> getBookedSlots() {
         return bookedSlots;
+    }
+
+    /** The active session that is using this slot, or null if the slot is free. */
+    public Session findSessionAt(TimeSlot slot) {
+        for (Session s : sessions) {
+            if (s.getSlot() == slot && !s.isCancelled()) {
+                return s;
+            }
+        }
+        return null;
     }
 
     /** Check availability for the tutor. Returns the tutor's own slot object. */

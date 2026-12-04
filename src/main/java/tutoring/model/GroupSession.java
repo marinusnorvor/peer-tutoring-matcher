@@ -35,7 +35,12 @@ public class GroupSession extends Session {
 
     @Override
     public int durationMinutes() {
-        return 60;
+        return TimeSlot.SESSION_MINUTES;
+    }
+
+    @Override
+    public String getTypeName() {
+        return "Group";
     }
 
     // ===================== Savable =====================

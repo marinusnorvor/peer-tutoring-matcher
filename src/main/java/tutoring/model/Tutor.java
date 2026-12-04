@@ -52,6 +52,32 @@ public class Tutor extends User {
         availability.add(slot);
     }
 
+    /**
+     * Adds a block of free time, cut into 30-minute slots.
+     * For example, Monday 10:00 to 11:00 becomes Monday 10:00-10:30 and Monday 10:30-11:00,
+     * and tutees can book each one separately.
+     *
+     * @throws IllegalArgumentException if a time is badly written, the block is not in steps
+     *         of 30 minutes, or it overlaps a free time the tutor already has
+     */
+    public void addFreeTime(String day, String start, String end) {
+        TimeSlot block = new TimeSlot(day, start, end);   // this checks the times are written correctly
+        if (block.lengthMinutes() % TimeSlot.SESSION_MINUTES != 0) {
+            throw new IllegalArgumentException("Free time must be in steps of 30 minutes, e.g. 10:00 to 11:30.");
+        }
+        // Check the whole block first, so we never add only half of it.
+        for (TimeSlot own : availability) {
+            if (own.overlaps(block)) {
+                throw new IllegalArgumentException("You already have " + own + ", which overlaps that time.");
+            }
+        }
+        int from = TimeSlot.toMinutes(start);
+        int to = TimeSlot.toMinutes(end);
+        for (int m = from; m < to; m += TimeSlot.SESSION_MINUTES) {
+            availability.add(new TimeSlot(day, TimeSlot.toTime(m), TimeSlot.toTime(m + TimeSlot.SESSION_MINUTES)));
+        }
+    }
+
     /** Removes the free time with the same day and times, if the tutor has it. */
     public void removeSlot(TimeSlot slot) {
         TimeSlot own = findSlot(slot);

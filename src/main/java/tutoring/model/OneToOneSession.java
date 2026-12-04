@@ -20,7 +20,12 @@ public class OneToOneSession extends Session {
 
     @Override
     public int durationMinutes() {
-        return 60;
+        return TimeSlot.SESSION_MINUTES;
+    }
+
+    @Override
+    public String getTypeName() {
+        return "One-to-one";
     }
 
     // ===================== Savable =====================
