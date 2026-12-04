@@ -17,6 +17,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -66,18 +67,15 @@ public class DataStore {
         // Make the folder if it does not exist yet.
         new File(folder).mkdirs();
 
-        try {
-            PrintWriter userWriter = new PrintWriter(new FileWriter(new File(folder, USERS_FILE)));
+        // try-with-resources closes the files even if something goes wrong.
+        try (PrintWriter userWriter = new PrintWriter(new FileWriter(new File(folder, USERS_FILE)));
+             PrintWriter sessionWriter = new PrintWriter(new FileWriter(new File(folder, SESSIONS_FILE)))) {
             for (User user : users) {
                 userWriter.println(userToLine(user));
             }
-            userWriter.close();
-
-            PrintWriter sessionWriter = new PrintWriter(new FileWriter(new File(folder, SESSIONS_FILE)));
             for (Session session : sessions) {
                 sessionWriter.println(sessionToLine(session));
             }
-            sessionWriter.close();
         } catch (IOException e) {
             System.out.println("Could not save data: " + e.getMessage());
         }
@@ -251,7 +249,7 @@ public class DataStore {
             int maxSize = Integer.parseInt(parts[10]);
             session = new GroupSession(id, status, tutor, subject, slot, maxSize);
         } else if (type.equals("EXAM_PREP")) {
-            String examDate = parts[10];
+            LocalDate examDate = LocalDate.parse(parts[10]);
             List<String> topics = new ArrayList<>();
             if (!parts[11].equals("")) {
                 String[] topicArray = parts[11].split(";");
@@ -279,11 +277,6 @@ public class DataStore {
             }
         }
 
-        // A booked session means its time slot is taken.
-        if (!status.equals("CANCELLED")) {
-            slot.book();
-        }
-
         return session;
     }
 
@@ -297,8 +290,7 @@ public class DataStore {
             return lines;
         }
 
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader(file));
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line = reader.readLine();
             while (line != null) {
                 line = line.trim();
@@ -307,7 +299,6 @@ public class DataStore {
                 }
                 line = reader.readLine();
             }
-            reader.close();
         } catch (IOException e) {
             System.out.println("Could not read " + fileName + ": " + e.getMessage());
         }
