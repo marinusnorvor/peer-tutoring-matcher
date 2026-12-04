@@ -46,3 +46,12 @@
 - Keep the class names and method names from the existing class diagram.
 - JavaFX views can be completed after the main classes and Matcher are ready.
 - The collection rationale is a short written part, not a Java class.
+
+## Integration notes (before submission)
+
+At integration time some parts were still empty on `main`, so they were completed by Marinus to get the project compiling and running:
+
+- **Session classes** (Yacine's PR #6) were merged as written, then changed to use `Tutor`, `Subject` and `TimeSlot` objects as in the class diagram, so they work with saving and loading.
+- **Subject, TimeSlot, BookingConflictException** come from Yacine's commit on the `session-classes` branch; `equals()`/`hashCode()`, `release()` and the time-overlap check were added.
+- **Matcher, Tutor/Tutee methods, LoginView, TutorView, InvalidLoginException** were still empty and were written during integration.
+- Added `pom.xml` (JavaFX + JUnit 5) and Session and Matcher tests.

@@ -1,0 +1,71 @@
+package tutoring.model;
+
+import org.junit.jupiter.api.Test;
+import tutoring.exception.SessionFullException;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+// Tests for the three kinds of session.
+public class SessionTest {
+
+    private final Tutor tutor = new Tutor(1, "Kofi", "kofi@example.com", "pass");
+    private final Subject oop = new Subject("CS213", "Object-Oriented Programming");
+
+    private TimeSlot slot() {
+        return new TimeSlot("Monday", "10:00", "11:00");
+    }
+
+    @Test
+    public void oneToOneTakesOnlyOneTutee() {
+        Session s = new OneToOneSession(1, "BOOKED", tutor, oop, slot());
+        assertFalse(s.validate());
+        s.addTutee(new Tutee(2, "Ama", "ama@example.com", "pass"));
+        assertTrue(s.validate());
+        assertThrows(SessionFullException.class,
+                () -> s.addTutee(new Tutee(3, "Kwame", "kwame@example.com", "pass")));
+    }
+
+    @Test
+    public void groupSessionUsesItsMaxSize() {
+        GroupSession s = new GroupSession(1, "BOOKED", tutor, oop, slot(), 2);
+        s.addTutee(new Tutee(2, "Ama", "ama@example.com", "pass"));
+        s.addTutee(new Tutee(3, "Kwame", "kwame@example.com", "pass"));
+        assertEquals(2, s.maxParticipants());
+        assertTrue(s.validate());
+        assertThrows(SessionFullException.class,
+                () -> s.addTutee(new Tutee(4, "Abena", "abena@example.com", "pass")));
+    }
+
+    @Test
+    public void examPrepSessionDetails() {
+        ExamPrepSession s = new ExamPrepSession(1, "BOOKED", tutor, oop, slot(),
+                LocalDate.of(2026, 12, 10), List.of("Inheritance"));
+        assertEquals(10, s.maxParticipants());
+        assertEquals(90, s.durationMinutes());
+        assertEquals("Inheritance", s.getTopics().get(0));
+    }
+
+    @Test
+    public void cancelFreesTheSlot() {
+        TimeSlot t = slot();
+        t.book();
+        Session s = new OneToOneSession(1, "BOOKED", tutor, oop, t);
+        s.cancel();
+        assertTrue(s.isCancelled());
+        assertFalse(t.isBooked());
+    }
+
+    @Test
+    public void timeSlotsOverlapOnlyWhenTimesCross() {
+        TimeSlot a = new TimeSlot("Monday", "10:00", "11:00");
+        assertTrue(a.overlaps(new TimeSlot("monday", "10:30", "11:30")));
+        assertFalse(a.overlaps(new TimeSlot("Monday", "11:00", "12:00")));
+        assertFalse(a.overlaps(new TimeSlot("Tuesday", "10:00", "11:00")));
+    }
+}
