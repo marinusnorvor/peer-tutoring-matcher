@@ -1,9 +1,9 @@
 package tutoring.exception;
 
 /**
- * Thrown when a booking cannot go ahead: the tutor is busy or not free at that time,
- * they do not teach the subject, or the tutee already has a session then.
- * It is a checked exception, so the code that books has to deal with it.
+ * Thrown when a booking can't go ahead: the tutor doesn't teach the subject,
+ * isn't free at that time, or the tutee already has a session then.
+ * It's a checked exception, so the booking code has to handle it.
  */
 public class BookingConflictException extends Exception {
     public BookingConflictException(String message) {

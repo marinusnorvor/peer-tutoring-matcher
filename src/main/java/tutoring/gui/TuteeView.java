@@ -26,12 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The screen a tutee sees after logging in. A tutee can:
- *   1. Choose a subject from a drop-down (no need to know the code)
- *   2. Choose one of the tutors who teach it
- *   3. Pick one of that tutor's free 30-minute times and book a one-to-one session
- *   4. Or join a group / exam prep session for that subject that still has space
- *   5. See their bookings and cancel one (or leave a group)
+ * The tutee's screen. A tutee picks a subject, then a tutor, then one of the
+ * tutor's free 30-minute times to book a one-to-one session. They can also join
+ * a group or exam prep session, and cancel or leave their bookings.
  */
 public class TuteeView {
 
@@ -57,13 +54,13 @@ public class TuteeView {
     private ListView<String> bookingList = new ListView<>();
     private List<Session> myBookings = new ArrayList<>();    // same order as bookingList
 
-    /** Shown at the top: green when something worked, red when it didn't. */
+    /** Message at the top of the screen. */
     private Label messageLabel = new Label();
 
     /**
      * @param tutee    the tutee who logged in
-     * @param matcher  where all the booking rules are
-     * @param onLogOut what to do when Log Out is clicked (LoginView passes in "show the login screen")
+     * @param matcher  holds the booking rules
+     * @param onLogOut runs when Log Out is clicked
      */
     public TuteeView(Tutee tutee, Matcher matcher, Runnable onLogOut) {
         this.tutee = tutee;
@@ -71,32 +68,32 @@ public class TuteeView {
         this.onLogOut = onLogOut;
     }
 
-    /** Builds the screen and shows it in the window. */
+    /** Builds the screen. */
     public void show(Stage stage) {
-        // --- 1. Subject ---
+        // 1. Subject
         subjectBox.getItems().setAll(matcher.getSubjects());
         subjectBox.setPromptText("Choose a subject");
         subjectBox.setMaxWidth(Double.MAX_VALUE);
         subjectBox.setOnAction(e -> findTutors());
 
-        // --- 2. Tutors --- when a tutor is picked, show their free times
+        // 2. Tutors. Picking one shows their free times.
         tutorList.setPrefHeight(90);
         tutorList.setPlaceholder(new Label("Choose a subject above to see its tutors."));
         tutorList.getSelectionModel().selectedIndexProperty().addListener((obs, oldIndex, newIndex) -> showFreeTimes());
 
-        // --- 3. One-to-one ---
+        // 3. One-to-one
         freeTimeList.setPrefHeight(90);
         freeTimeList.setPlaceholder(new Label("Choose a tutor to see their free times."));
         Button bookButton = new Button("Book One-to-One Session");
         bookButton.setOnAction(e -> bookSession());
 
-        // --- 4. Group / exam prep ---
+        // 4. Group / exam prep
         openList.setPrefHeight(90);
         openList.setPlaceholder(new Label("No open group or exam prep sessions for this subject."));
         Button joinButton = new Button("Join Selected Session");
         joinButton.setOnAction(e -> joinSession());
 
-        // --- 5. My bookings ---
+        // 5. My bookings
         bookingList.setPrefHeight(110);
         bookingList.setPlaceholder(new Label("You have no bookings yet."));
         Button cancelButton = new Button("Cancel / Leave Selected");
@@ -127,7 +124,7 @@ public class TuteeView {
 
         refreshBookings();
 
-        // fitToWidth makes the lists stretch to the width of the window
+        // fitToWidth stretches the lists across the window
         ScrollPane scroll = new ScrollPane(root);
         scroll.setFitToWidth(true);
 
@@ -136,7 +133,7 @@ public class TuteeView {
         stage.show();
     }
 
-    /** Shows the tutors and the open group sessions for the chosen subject. */
+    /** Shows the tutors and open group sessions for the chosen subject. */
     private void findTutors() {
         Subject subject = subjectBox.getValue();
         if (subject == null) {
@@ -152,7 +149,7 @@ public class TuteeView {
         showMessage(foundTutors.size() + " tutor(s) teach " + subject.getCode() + ". Pick one to see their free times.", true);
     }
 
-    /** Lists the selected tutor's free times that are not booked yet. */
+    /** Lists the selected tutor's free times that aren't booked yet. */
     private void showFreeTimes() {
         freeTimeList.getItems().clear();
         int index = tutorList.getSelectionModel().getSelectedIndex();
@@ -169,7 +166,7 @@ public class TuteeView {
         }
     }
 
-    /** Books a one-to-one session with the selected tutor at the selected free time. */
+    /** Books a one-to-one session at the selected time. */
     private void bookSession() {
         int index = tutorList.getSelectionModel().getSelectedIndex();
         TimeSlot slot = freeTimeList.getSelectionModel().getSelectedItem();
@@ -184,7 +181,7 @@ public class TuteeView {
             showFreeTimes();
             refreshBookings();
         } catch (Exception ex) {
-            // e.g. a BookingConflictException if you already have a session at that time
+            // e.g. the tutee already has a session at that time
             showMessage("Could not book: " + ex.getMessage(), false);
         }
     }
@@ -202,12 +199,12 @@ public class TuteeView {
             refreshOpenSessions();
             refreshBookings();
         } catch (Exception ex) {
-            // e.g. a SessionFullException if the last place was just taken
+            // e.g. the last place was just taken
             showMessage("Could not join: " + ex.getMessage(), false);
         }
     }
 
-    /** Cancels a one-to-one booking, or leaves a group / exam prep session. Asks first. */
+    /** Cancels a one-to-one booking or leaves a group, after asking to confirm. */
     private void cancelBooking() {
         int index = bookingList.getSelectionModel().getSelectedIndex();
         if (index < 0) {
@@ -228,7 +225,7 @@ public class TuteeView {
         refreshBookings();
     }
 
-    /** Group and exam prep sessions for the chosen subject that still have space. */
+    /** Group and exam prep sessions for the chosen subject that still have places. */
     private void refreshOpenSessions() {
         openSessions.clear();
         openList.getItems().clear();
@@ -244,7 +241,7 @@ public class TuteeView {
         }
     }
 
-    /** Fills the bookings list with this tutee's active sessions. */
+    /** Fills the list with this tutee's active bookings. */
     private void refreshBookings() {
         myBookings.clear();
         bookingList.getItems().clear();
@@ -254,7 +251,7 @@ public class TuteeView {
         }
     }
 
-    /** e.g. "Group - CS213 with Kofi Mensah - Tuesday 14:00-14:30 (30 min) - 2/5 places" */
+    /** Like "Group - CS213 with Kofi Mensah - Tuesday 14:00-14:30 (30 min) - 2/5 places" */
     private String describe(Session s) {
         String text = s.getTypeName() + " - " + s.getSubject().getCode()
                 + " with " + s.getTutor().getName() + " - " + s.getSlot()
@@ -265,14 +262,14 @@ public class TuteeView {
         return text;
     }
 
-    /** A bold label for each step. */
+    /** Bold heading for each step. */
     private Label heading(String text) {
         Label label = new Label(text);
         label.setStyle("-fx-font-weight: bold;");
         return label;
     }
 
-    /** Shows a message at the top: green if it worked, red if it didn't. */
+    /** Green message for success, red for an error. */
     private void showMessage(String text, boolean ok) {
         messageLabel.setText(text);
         if (ok) {
@@ -282,7 +279,7 @@ public class TuteeView {
         }
     }
 
-    /** Shows an "Are you sure?" box. Returns true if the user clicks Yes. */
+    /** Yes/No pop-up. True if the user clicks Yes. */
     private boolean askYesNo(String question) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.YES, ButtonType.NO);
         alert.setHeaderText(null);

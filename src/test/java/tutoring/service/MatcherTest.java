@@ -51,7 +51,7 @@ public class MatcherTest {
         kwame = new Tutee(4, "Kwame", "kwame@example.com", "pass");
     }
 
-    // ---- Finding tutors ----
+    // Finding tutors
 
     @Test
     public void findTutorsBySubjectCode() {
@@ -66,7 +66,7 @@ public class MatcherTest {
         assertEquals(1, matcher.findTutors(oop).size());
     }
 
-    // ---- One-to-one booking ----
+    // One-to-one booking
 
     @Test
     public void bookAndCancelASession() throws Exception {
@@ -119,7 +119,7 @@ public class MatcherTest {
         assertThrows(BookingConflictException.class, () -> matcher.removeFreeSlot(kofi, monday10()));
     }
 
-    // ---- Group and exam prep sessions ----
+    // Group and exam prep sessions
 
     @Test
     public void tuteesJoinAGroupUntilItIsFull() throws Exception {

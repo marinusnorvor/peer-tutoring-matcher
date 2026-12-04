@@ -3,12 +3,12 @@ package tutoring.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A tutor is a student who teaches sessions. */
+/** A student who teaches sessions. */
 public class Tutor extends User {
     private List<Subject> subjects = new ArrayList<>();
     private List<TimeSlot> availability = new ArrayList<>();
 
-    /** Makes a tutor. Subjects and free times are added afterwards. */
+    /** Subjects and free times are added afterwards. */
     public Tutor(int id, String name, String email, String passwordHash) {
         super(id, name, email, passwordHash);
     }
@@ -18,14 +18,14 @@ public class Tutor extends User {
         return "Tutor";
     }
 
-    /** Adds a subject the tutor can teach. Adding the same subject twice does nothing. */
+    /** Adds a subject. Adding the same one twice does nothing. */
     public void addSubject(Subject s) {
         if (!subjects.contains(s)) {
             subjects.add(s);
         }
     }
 
-    /** Stops teaching a subject. Call Matcher.updateTutor() after this so searches stay right. */
+    /** Removes a subject. The screen then calls Matcher.updateTutor() to update the search. */
     public void removeSubject(Subject s) {
         subjects.remove(s);
     }
@@ -34,14 +34,14 @@ public class Tutor extends User {
         return subjects;
     }
 
-    /** True if the tutor has this subject (compared by code, see Subject.equals()). */
+    /** True if the tutor teaches this subject (compared by code). */
     public boolean canTeach(Subject s) {
         return subjects.contains(s);
     }
 
     /**
-     * Adds a free time. A tutor cannot be free twice at the same moment,
-     * so a slot that overlaps one they already have is refused.
+     * Adds one free slot. A slot that overlaps one the tutor already has is refused.
+     * Loading from the file uses this.
      */
     public void addSlot(TimeSlot slot) {
         for (TimeSlot own : availability) {
@@ -53,19 +53,18 @@ public class Tutor extends User {
     }
 
     /**
-     * Adds a block of free time, cut into 30-minute slots.
-     * For example, Monday 10:00 to 11:00 becomes Monday 10:00-10:30 and Monday 10:30-11:00,
-     * and tutees can book each one separately.
+     * Adds a block of free time cut into 30-minute slots, so Monday 10:00 to 11:00
+     * becomes 10:00-10:30 and 10:30-11:00. Tutees book each slot separately.
      *
-     * @throws IllegalArgumentException if a time is badly written, the block is not in steps
-     *         of 30 minutes, or it overlaps a free time the tutor already has
+     * @throws IllegalArgumentException if a time is in the wrong format, the block isn't
+     *         in 30-minute steps, or it overlaps one of the tutor's free times
      */
     public void addFreeTime(String day, String start, String end) {
-        TimeSlot block = new TimeSlot(day, start, end);   // this checks the times are written correctly
+        TimeSlot block = new TimeSlot(day, start, end);   // checks the time format
         if (block.lengthMinutes() % TimeSlot.SESSION_MINUTES != 0) {
             throw new IllegalArgumentException("Free time must be in steps of 30 minutes, e.g. 10:00 to 11:30.");
         }
-        // Check the whole block first, so we never add only half of it.
+        // Check the whole block first so we never add half of it.
         for (TimeSlot own : availability) {
             if (own.overlaps(block)) {
                 throw new IllegalArgumentException("You already have " + own + ", which overlaps that time.");
@@ -78,7 +77,7 @@ public class Tutor extends User {
         }
     }
 
-    /** Removes the free time with the same day and times, if the tutor has it. */
+    /** Removes the free slot with the same day and times. */
     public void removeSlot(TimeSlot slot) {
         TimeSlot own = findSlot(slot);
         if (own != null) {
@@ -90,9 +89,7 @@ public class Tutor extends User {
         return availability;
     }
 
-    /**
-     * Returns the tutor's own slot with the same time as the one given, or null if they have none.
-     */
+    /** The tutor's own slot with the same time as the one given, or null. */
     public TimeSlot findSlot(TimeSlot slot) {
         for (TimeSlot own : availability) {
             if (own.sameTime(slot)) {
@@ -102,10 +99,10 @@ public class Tutor extends User {
         return null;
     }
 
-    // ===================== Savable =====================
+    // Saving
     // TUTOR|id|name|email|passwordHash|subjects|slots
     //   subjects: CS213:Object-Oriented Programming;MATH141:Calculus I
-    //   slots:    Monday,10:00,11:00;Tuesday,14:00,15:00
+    //   slots:    Monday,10:00,10:30;Monday,10:30,11:00
 
     @Override
     public String toFileString() {

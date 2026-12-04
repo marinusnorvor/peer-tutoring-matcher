@@ -19,8 +19,8 @@ import tutoring.service.Matcher;
 import java.util.List;
 
 /**
- * The first screen: log in, or register a new tutor or tutee account.
- * Tutors then go to TutorView and tutees to TuteeView.
+ * The first screen. Users log in or register as a tutor or tutee,
+ * then go to TutorView or TuteeView.
  */
 public class LoginView {
 
@@ -40,24 +40,24 @@ public class LoginView {
     private Label messageLabel = new Label();
 
     /**
-     * @param users   every user loaded at start-up; new accounts are added to this list
-     * @param matcher the matcher shared by the whole app
+     * @param users   all users loaded at start-up; new accounts are added here too
+     * @param matcher the matcher the whole app shares
      */
     public LoginView(List<User> users, Matcher matcher) {
         this.users = users;
         this.matcher = matcher;
     }
 
-    /** Builds the login and register form and puts it in the window. */
+    /** Builds the login and register form. */
     public void show(Stage stage) {
-        // --- Log in ---
+        // Log in
         emailField.setPromptText("Email");
         passwordField.setPromptText("Password");
         Button loginButton = new Button("Log In");
         loginButton.setOnAction(e -> handleLogin(stage));
         passwordField.setOnAction(e -> handleLogin(stage));
 
-        // --- Register ---
+        // Register
         newNameField.setPromptText("Full name");
         newEmailField.setPromptText("Email");
         newPasswordField.setPromptText("Password");
@@ -100,8 +100,8 @@ public class LoginView {
     }
 
     /**
-     * Tutors see the tutor screen, tutees see the tutee screen.
-     * Log Out on either screen brings back a fresh login screen.
+     * Opens the tutor or tutee screen depending on who logged in.
+     * Log Out on either screen comes back to a new login screen.
      */
     private void openHomeScreen(Stage stage, User user) {
         Runnable logOut = () -> new LoginView(users, matcher).show(stage);
@@ -125,7 +125,7 @@ public class LoginView {
         throw new InvalidLoginException("No account with that email.");
     }
 
-    /** Makes a new account. The email must not be used already. */
+    /** Creates a new account. Each email can only be used once. */
     public User register(String name, String email, String password, String role) {
         if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
             throw new IllegalArgumentException("Please fill in your name, email and password.");

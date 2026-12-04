@@ -1,13 +1,13 @@
 package tutoring.model;
 
-/** A session where one tutor helps a small group of tutees (up to five). */
+/** One tutor with a small group of tutees (2 to 5). */
 public class GroupSession extends Session {
     public static final int LARGEST_GROUP = 5;
 
     private int maxSize;
 
     /**
-     * @param maxSize how many tutees can join, from 2 to 5 (the limit from our proposal)
+     * @param maxSize how many tutees can join, 2 to 5 as in our proposal
      * @throws IllegalArgumentException if maxSize is outside 2-5
      */
     public GroupSession(int id, String status, Tutor tutor, Subject subject, TimeSlot slot, int maxSize) {
@@ -27,7 +27,7 @@ public class GroupSession extends Session {
         return getMaxSize();
     }
 
-    /** At least one tutee, and not more than maxSize. */
+    /** Valid with at least one tutee and no more than maxSize. */
     @Override
     public boolean validate() {
         return getTutees().size() >= 1 && getTutees().size() <= getMaxSize();
@@ -43,7 +43,7 @@ public class GroupSession extends Session {
         return "Group";
     }
 
-    // ===================== Savable =====================
+    // Saving
     // GROUP|id|status|tutorId|subjectCode|subjectName|day|start|end|tuteeIds|maxSize
 
     @Override

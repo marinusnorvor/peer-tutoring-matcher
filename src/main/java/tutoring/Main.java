@@ -11,32 +11,29 @@ import java.io.File;
 import java.util.List;
 
 /**
- * Starts the Peer Tutoring Matcher program.
- * 1. Loads the saved data when the app opens.
- * 2. Shows the login screen.
- * 3. Saves the data again when the app closes.
+ * The main JavaFX class. It loads the saved data, shows the login screen,
+ * and saves everything again when the window is closed.
  */
 public class Main extends Application {
 
-    /** Where the program keeps its data between runs. */
+    /** Folder where the data is saved between runs. */
     private static final String DATA_FOLDER = "data";
 
-    /** Example data used the very first time the program runs. */
+    /** Example data, used the first time the program runs. */
     private static final String SAMPLE_FOLDER = "sample-data";
 
     private DataStore dataStore;
     private Matcher matcher;
     private List<User> users;
 
-    /** launch() starts JavaFX, which then calls start() below. */
+    /** launch() starts JavaFX, which then calls start(). */
     public static void main(String[] args) {
-        // launch() starts JavaFX, which then calls start() below.
         launch(args);
     }
 
     @Override
     public void start(Stage stage) {
-        // If there is no saved data yet, start from the sample data instead.
+        // No saved data yet, so start from the sample data.
         String loadFolder = DATA_FOLDER;
         if (!new File(DATA_FOLDER, "users.txt").exists()) {
             loadFolder = SAMPLE_FOLDER;
@@ -46,14 +43,14 @@ public class Main extends Application {
         matcher = loader.loadAll();
         users = loader.getUsers();
 
-        // From now on we always save into the data folder.
+        // We always save into the data folder.
         dataStore = new DataStore(DATA_FOLDER);
 
         LoginView loginView = new LoginView(users, matcher);
         loginView.show(stage);
     }
 
-    /** JavaFX calls stop() automatically when the window is closed. */
+    /** JavaFX calls this when the window is closed. */
     @Override
     public void stop() {
         dataStore.saveAll(users, matcher.getSessions());

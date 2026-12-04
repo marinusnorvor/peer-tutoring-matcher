@@ -5,15 +5,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** A revision session before an exam, covering a list of topics. Up to 10 tutees can join. */
+/** Revision session before an exam, covering a list of topics. Up to 10 tutees. */
 public class ExamPrepSession extends Session {
     private static final int MAX_PARTICIPANTS = 10;
     private LocalDate examDate;
     private List<String> topics;
 
     /**
-     * @param examDate the day of the exam the session prepares for
-     * @param topics   what the session will cover, e.g. Inheritance, Polymorphism
+     * @param examDate date of the exam
+     * @param topics   topics to cover, like Inheritance and Polymorphism
      */
     public ExamPrepSession(int id, String status, Tutor tutor, Subject subject, TimeSlot slot,
                            LocalDate examDate, List<String> topics) {
@@ -50,7 +50,7 @@ public class ExamPrepSession extends Session {
         return "Exam prep";
     }
 
-    // ===================== Savable =====================
+    // Saving
     // EXAM_PREP|id|status|tutorId|subjectCode|subjectName|day|start|end|tuteeIds|examDate|topic1;topic2
 
     @Override

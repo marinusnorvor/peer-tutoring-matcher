@@ -1,9 +1,9 @@
 package tutoring.model;
 
-/** A private session: one tutor and exactly one tutee. */
+/** Private session with one tutor and one tutee. */
 public class OneToOneSession extends Session {
 
-    /** Makes a one-to-one session. The tutee is added afterwards with addTutee(). */
+    /** The tutee is added afterwards with addTutee(). */
     public OneToOneSession(int id, String status, Tutor tutor, Subject subject, TimeSlot slot) {
         super(id, status, tutor, subject, slot);
     }
@@ -28,7 +28,7 @@ public class OneToOneSession extends Session {
         return "One-to-one";
     }
 
-    // ===================== Savable =====================
+    // Saving
     // ONE_TO_ONE|id|status|tutorId|subjectCode|subjectName|day|start|end|tuteeId
 
     @Override

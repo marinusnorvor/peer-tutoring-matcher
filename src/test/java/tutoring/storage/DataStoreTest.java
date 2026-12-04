@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Tests for saving and loading.
-// @TempDir gives each test a new empty folder, so the tests never touch the real data.
+// @TempDir gives each test its own empty folder, so the real data isn't touched.
 public class DataStoreTest {
 
     @TempDir
@@ -108,7 +108,7 @@ public class DataStoreTest {
         DataStore store = new DataStore(tempFolder.getPath());
         store.loadAll();
 
-        // Only the one good line should be loaded.
+        // Only the good line is loaded.
         assertEquals(1, store.getUsers().size());
         assertEquals("Ama Owusu", store.getUsers().get(0).getName());
     }
@@ -122,7 +122,7 @@ public class DataStoreTest {
         assertEquals(4, matcher.getSessions().size());
     }
 
-    // ---- Savable: each class writes and reads its own line ----
+    // Each class writes and reads its own line
 
     @Test
     public void tutorSavesSubjectsAndFreeSlots() {
