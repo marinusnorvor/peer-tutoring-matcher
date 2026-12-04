@@ -177,7 +177,7 @@ public class DataStoreTest {
         DataStore store = new DataStore("sample-data");
         Matcher matcher = store.loadAll();
 
-        Session first = matcher.getSessions().get(0);   // Kofi, Monday 10:00-11:00
+        Session first = matcher.getSessions().get(0);   // Kofi, Monday 10:00-10:30
         Tutor kofi = first.getTutor();
         assertSame(kofi.findSlot(first.getSlot()), first.getSlot());
         assertTrue(first.getSlot().isBooked());
