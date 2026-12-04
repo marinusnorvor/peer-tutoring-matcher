@@ -62,6 +62,20 @@ public class SessionTest {
     }
 
     @Test
+    public void badTimesAreRefused() {
+        assertThrows(IllegalArgumentException.class, () -> new TimeSlot("Monday", "11:00", "10:00"));
+        assertThrows(IllegalArgumentException.class, () -> new TimeSlot("Monday", "ten", "11:00"));
+        assertThrows(IllegalArgumentException.class, () -> new TimeSlot("Monday", "25:00", "26:00"));
+    }
+
+    @Test
+    public void tutorCannotHaveOverlappingFreeTimes() {
+        tutor.addSlot(new TimeSlot("Monday", "10:00", "11:00"));
+        assertThrows(IllegalArgumentException.class,
+                () -> tutor.addSlot(new TimeSlot("Monday", "10:30", "11:30")));
+    }
+
+    @Test
     public void timeSlotsOverlapOnlyWhenTimesCross() {
         TimeSlot a = new TimeSlot("Monday", "10:00", "11:00");
         assertTrue(a.overlaps(new TimeSlot("monday", "10:30", "11:30")));

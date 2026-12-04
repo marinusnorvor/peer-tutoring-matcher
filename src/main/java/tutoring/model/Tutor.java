@@ -35,24 +35,32 @@ public class Tutor extends User {
         return subjects.contains(s);
     }
 
+    // Adds a free time. A tutor cannot be free twice at the same moment,
+    // so a slot that overlaps one they already have is refused.
     public void addSlot(TimeSlot slot) {
-        if (!availability.contains(slot)) {
-            availability.add(slot);
+        for (TimeSlot own : availability) {
+            if (own.overlaps(slot)) {
+                throw new IllegalArgumentException("You already have " + own + ", which overlaps that time.");
+            }
         }
+        availability.add(slot);
     }
 
     public void removeSlot(TimeSlot slot) {
-        availability.remove(slot);
+        TimeSlot own = findSlot(slot);
+        if (own != null) {
+            availability.remove(own);
+        }
     }
 
     public List<TimeSlot> getSlots() {
         return availability;
     }
 
-    // Returns the tutor's own slot that equals the one given, or null if they have none.
+    // Returns the tutor's own slot with the same time as the one given, or null if they have none.
     public TimeSlot findSlot(TimeSlot slot) {
         for (TimeSlot own : availability) {
-            if (own.equals(slot)) {
+            if (own.sameTime(slot)) {
                 return own;
             }
         }

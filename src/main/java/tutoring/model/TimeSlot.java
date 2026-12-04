@@ -1,9 +1,12 @@
 package tutoring.model;
 
-import java.util.Objects;
-
-// A time slot is a period of time when a session can take place,
-// e.g. Monday 10:00-11:00. Times are written as "HH:mm".
+// A time slot is a period of time when a tutor is free, e.g. Monday 10:00-11:00.
+// Times are written as "HH:mm" (24-hour clock).
+//
+// Each slot belongs to one tutor (composition in the class diagram), so two tutors
+// who are both free on Monday 10:00-11:00 have two separate TimeSlot objects.
+// That is why TimeSlot does NOT override equals(): booking Kofi's slot must not
+// block Esi's slot at the same time. Use sameTime() to compare the times only.
 public class TimeSlot {
     private String day;
     private String startTime;
@@ -11,9 +14,15 @@ public class TimeSlot {
     private boolean booked;
 
     public TimeSlot(String day, String startTime, String endTime) {
-        this.day = day;
-        this.startTime = startTime;
-        this.endTime = endTime;
+        if (day == null || day.trim().isEmpty()) {
+            throw new IllegalArgumentException("Please give a day.");
+        }
+        if (toMinutes(endTime) <= toMinutes(startTime)) {
+            throw new IllegalArgumentException("The end time must be after the start time.");
+        }
+        this.day = day.trim();
+        this.startTime = startTime.trim();
+        this.endTime = endTime.trim();
         this.booked = false;
     }
 
@@ -44,37 +53,34 @@ public class TimeSlot {
     // True if both slots are on the same day and their times cross.
     // 10:00-11:00 and 10:30-11:30 overlap; 10:00-11:00 and 11:00-12:00 do not.
     public boolean overlaps(TimeSlot other) {
-        if (other == null || day == null || !day.equalsIgnoreCase(other.day)) {
+        if (other == null || !day.equalsIgnoreCase(other.day)) {
             return false;
         }
         return toMinutes(startTime) < toMinutes(other.endTime)
                 && toMinutes(other.startTime) < toMinutes(endTime);
     }
 
+    // True if both slots have the same day, start and end time.
+    public boolean sameTime(TimeSlot other) {
+        return other != null
+                && day.equalsIgnoreCase(other.day)
+                && toMinutes(startTime) == toMinutes(other.startTime)
+                && toMinutes(endTime) == toMinutes(other.endTime);
+    }
+
     // Turns "9:30" or "09:30" into minutes after midnight (570).
+    // Throws an error with a clear message if the time is not written correctly.
     private static int toMinutes(String time) {
+        if (time == null || !time.trim().matches("\\d{1,2}:\\d{2}")) {
+            throw new IllegalArgumentException("Write times like 09:30 (got \"" + time + "\").");
+        }
         String[] parts = time.trim().split(":");
-        return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
-    }
-
-    // Two slots are equal if they have the same day, start and end (booked does not count).
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
+        int hours = Integer.parseInt(parts[0]);
+        int minutes = Integer.parseInt(parts[1]);
+        if (hours > 23 || minutes > 59) {
+            throw new IllegalArgumentException(time + " is not a real time.");
         }
-        if (!(o instanceof TimeSlot)) {
-            return false;
-        }
-        TimeSlot other = (TimeSlot) o;
-        return day.equalsIgnoreCase(other.day)
-                && startTime.equals(other.startTime)
-                && endTime.equals(other.endTime);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(day.toLowerCase(), startTime, endTime);
+        return hours * 60 + minutes;
     }
 
     @Override

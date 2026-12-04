@@ -25,8 +25,14 @@ public class Tutee extends User {
         return matcher.bookSession(this, tutor, subject, slot);
     }
 
+    // Joins a group or exam prep session that a tutor has opened.
+    public void joinSession(Matcher matcher, Session s) throws BookingConflictException {
+        matcher.joinSession(this, s);
+    }
+
+    // Cancels a one-to-one booking, or leaves a group / exam prep session.
     public void cancelBooking(Matcher matcher, Session s) {
-        matcher.cancelSession(s);
+        matcher.cancelBooking(this, s);
     }
 
     // The sessions this tutee is booked on that are not cancelled.
@@ -60,5 +66,10 @@ public class Tutee extends User {
         if (!bookings.contains(s)) {
             bookings.add(s);
         }
+    }
+
+    // Called by Session.removeTutee().
+    void removeBooking(Session s) {
+        bookings.remove(s);
     }
 }

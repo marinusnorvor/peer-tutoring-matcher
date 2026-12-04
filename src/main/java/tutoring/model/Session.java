@@ -50,6 +50,12 @@ public abstract class Session implements Savable {
         t.addBooking(this);
     }
 
+    // Takes a tutee out of the session (used when they leave a group).
+    public void removeTutee(Tutee t) {
+        participants.remove(t);
+        t.removeBooking(this);
+    }
+
     // Marks the session as cancelled and frees its time slot.
     public void cancel() {
         status = "CANCELLED";
