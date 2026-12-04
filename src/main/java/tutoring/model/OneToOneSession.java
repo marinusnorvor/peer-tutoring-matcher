@@ -21,4 +21,21 @@ public class OneToOneSession extends Session {
     public int durationMinutes() {
         return 60;
     }
+
+    // ===================== Savable =====================
+    // ONE_TO_ONE|id|status|tutorId|subjectCode|subjectName|day|start|end|tuteeId
+
+    @Override
+    protected String typeCode() {
+        return "ONE_TO_ONE";
+    }
+
+    @Override
+    public OneToOneSession fromFileString(String line) {
+        String[] f = fields(line);
+        Tutor tutor = tutorFrom(f);
+        OneToOneSession s = new OneToOneSession(idFrom(f), f[2], tutor, subjectFrom(f), slotFrom(f, tutor));
+        s.addTuteesFrom(f);
+        return s;
+    }
 }

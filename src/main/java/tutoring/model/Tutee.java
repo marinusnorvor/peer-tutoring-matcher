@@ -40,6 +40,21 @@ public class Tutee extends User {
         return active;
     }
 
+    // ===================== Savable =====================
+    // TUTEE|id|name|email|passwordHash
+    // Bookings are not saved here: each session saves its tutee IDs instead.
+
+    @Override
+    public String toFileString() {
+        return commonFields();
+    }
+
+    @Override
+    public Tutee fromFileString(String line) {
+        String[] f = fields(line);
+        return new Tutee(Integer.parseInt(f[1]), f[2], f[3], f[4]);
+    }
+
     // Called by Session.addTutee() so both sides know about the booking.
     void addBooking(Session s) {
         if (!bookings.contains(s)) {

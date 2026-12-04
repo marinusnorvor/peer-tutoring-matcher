@@ -1,20 +1,31 @@
 package tutoring.model;
 
 import tutoring.exception.SessionFullException;
+import tutoring.storage.Savable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 // A tutoring session between one tutor and one or more tutees.
 // Each kind of session decides its own size, rules and length.
-public abstract class Session {
+//
+// Saved as one line (see Savable):
+//   TYPE|id|status|tutorId|subjectCode|subjectName|day|startTime|endTime|tuteeIds[|extra fields]
+// The tutor and tutees are saved by ID only, so loading can link the session
+// back to the same Tutor and Tutee objects.
+public abstract class Session implements Savable {
     private int id;
     private String status;
     private Tutor tutor;
     private Subject subject;
     private TimeSlot slot;
     private List<Tutee> participants = new ArrayList<>();
+
+    // Users that have been loaded, by ID. DataStore fills this before loading sessions.
+    private static Map<Integer, User> knownUsers = new HashMap<>();
 
     public Session(int id, String status, Tutor tutor, Subject subject, TimeSlot slot) {
         this.id = id;
@@ -51,6 +62,10 @@ public abstract class Session {
         return "CANCELLED".equals(status);
     }
 
+    public boolean isFull() {
+        return participants.size() >= maxParticipants();
+    }
+
     public int getId() {
         return id;
     }
@@ -74,5 +89,73 @@ public abstract class Session {
     // Read-only, so tutees can only be added through addTutee().
     public List<Tutee> getTutees() {
         return Collections.unmodifiableList(participants);
+    }
+
+    // ===================== Savable =====================
+
+    // The word saved at the start of the line, e.g. GROUP.
+    protected abstract String typeCode();
+
+    // Fields only some session types have. Empty unless a subclass overrides it.
+    protected String extraFields() {
+        return "";
+    }
+
+    @Override
+    public String toFileString() {
+        List<String> ids = new ArrayList<>();
+        for (Tutee t : participants) {
+            ids.add(String.valueOf(t.getId()));
+        }
+        return typeCode() + "|" + id + "|" + status + "|" + tutor.getId() + "|"
+                + subject.getCode() + "|" + subject.getName() + "|"
+                + slot.getDay() + "|" + slot.getStartTime() + "|" + slot.getEndTime() + "|"
+                + String.join(",", ids) + extraFields();
+    }
+
+    public static void setKnownUsers(Map<Integer, User> users) {
+        knownUsers = users;
+    }
+
+    // ---- Helpers the subclasses use in fromFileString() ----
+
+    protected static String[] fields(String line) {
+        return line.split("\\|", -1);
+    }
+
+    protected static int idFrom(String[] f) {
+        return Integer.parseInt(f[1]);
+    }
+
+    protected static Tutor tutorFrom(String[] f) {
+        User user = knownUsers.get(Integer.parseInt(f[3]));
+        if (!(user instanceof Tutor)) {
+            throw new IllegalArgumentException("No tutor with ID " + f[3]);
+        }
+        return (Tutor) user;
+    }
+
+    protected static Subject subjectFrom(String[] f) {
+        return new Subject(f[4], f[5]);
+    }
+
+    // Uses the tutor's own TimeSlot object if they have it, so both share one slot.
+    protected static TimeSlot slotFrom(String[] f, Tutor tutor) {
+        TimeSlot slot = new TimeSlot(f[6], f[7], f[8]);
+        TimeSlot own = tutor.findSlot(slot);
+        return (own != null) ? own : slot;
+    }
+
+    // Adds the tutees listed in the line (e.g. "4,5") back into this session.
+    protected void addTuteesFrom(String[] f) {
+        if (f[9].isEmpty()) {
+            return;
+        }
+        for (String idText : f[9].split(",")) {
+            User user = knownUsers.get(Integer.parseInt(idText));
+            if (user instanceof Tutee && !isFull()) {
+                addTutee((Tutee) user);
+            }
+        }
     }
 }

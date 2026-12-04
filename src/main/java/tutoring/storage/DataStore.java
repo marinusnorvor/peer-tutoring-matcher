@@ -4,8 +4,6 @@ import tutoring.model.ExamPrepSession;
 import tutoring.model.GroupSession;
 import tutoring.model.OneToOneSession;
 import tutoring.model.Session;
-import tutoring.model.Subject;
-import tutoring.model.TimeSlot;
 import tutoring.model.Tutee;
 import tutoring.model.Tutor;
 import tutoring.model.User;
@@ -17,34 +15,38 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// Saves and loads the program data from text files.
+// Saves and loads the program data from text files, using the Savable interface.
 //
 // Two files are used, inside one folder:
-//   users.txt    -> one line per user
-//   sessions.txt -> one line per session
+//   users.txt    -> one line per user    (written by User.toFileString())
+//   sessions.txt -> one line per session (written by Session.toFileString())
 //
-// users.txt line format:
-//   ROLE|id|name|email|passwordHash|subjects
-//   subjects is only filled for tutors, e.g. CS213:Object-Oriented Programming;MATH141:Calculus
-//
-// sessions.txt line format:
-//   TYPE|id|status|tutorId|subjectCode|subjectName|day|startTime|endTime|tuteeIds|extra...
-//   tuteeIds is a list like 3,4
-//   GROUP sessions add:     |maxSize
-//   EXAM_PREP sessions add: |examDate|topic1;topic2
-//
-// Sessions save the tutor and tutees by their ID only (not the whole person),
-// so that when we load, we can link the session back to the same User objects.
+// Each line starts with a word that says what it is (TUTOR, TUTEE, ONE_TO_ONE, GROUP,
+// EXAM_PREP). When loading, DataStore looks that word up in a map to find an object of
+// the right class, and asks it to build a new object from the line with fromFileString().
+// DataStore does not need to know how any class lays out its fields: each class
+// saves and reads itself.
 public class DataStore {
 
     private static final String USERS_FILE = "users.txt";
     private static final String SESSIONS_FILE = "sessions.txt";
+
+    // One "reader" object per kind of line. Only fromFileString() is called on them.
+    private static final Map<String, Savable> USER_READERS = new HashMap<>();
+    private static final Map<String, Savable> SESSION_READERS = new HashMap<>();
+
+    static {
+        USER_READERS.put("TUTOR", new Tutor(0, "", "", ""));
+        USER_READERS.put("TUTEE", new Tutee(0, "", "", ""));
+        SESSION_READERS.put("ONE_TO_ONE", new OneToOneSession(0, "", null, null, null));
+        SESSION_READERS.put("GROUP", new GroupSession(0, "", null, null, null, 2));
+        SESSION_READERS.put("EXAM_PREP", new ExamPrepSession(0, "", null, null, null, null, null));
+    }
 
     private String folder;
 
@@ -64,94 +66,20 @@ public class DataStore {
 
     // Writes all users and all sessions to their files.
     public void saveAll(List<User> users, List<Session> sessions) {
-        // Make the folder if it does not exist yet.
         new File(folder).mkdirs();
 
         // try-with-resources closes the files even if something goes wrong.
         try (PrintWriter userWriter = new PrintWriter(new FileWriter(new File(folder, USERS_FILE)));
              PrintWriter sessionWriter = new PrintWriter(new FileWriter(new File(folder, SESSIONS_FILE)))) {
-            for (User user : users) {
-                userWriter.println(userToLine(user));
+            for (Savable user : users) {
+                userWriter.println(user.toFileString());
             }
-            for (Session session : sessions) {
-                sessionWriter.println(sessionToLine(session));
+            for (Savable session : sessions) {
+                sessionWriter.println(session.toFileString());
             }
         } catch (IOException e) {
             System.out.println("Could not save data: " + e.getMessage());
         }
-    }
-
-    // Turns one user into one line of text.
-    public String userToLine(User user) {
-        // getRole() gives "Tutor" or "Tutee", we store it as TUTOR or TUTEE.
-        String line = user.getRole().toUpperCase() + "|"
-                + user.getId() + "|"
-                + user.getName() + "|"
-                + user.getEmail() + "|"
-                + user.getPasswordHash() + "|";
-
-        // Tutors also save the subjects they can teach.
-        if (user instanceof Tutor) {
-            Tutor tutor = (Tutor) user;
-            String subjects = "";
-            for (Subject subject : tutor.getSubjects()) {
-                if (!subjects.equals("")) {
-                    subjects = subjects + ";";
-                }
-                subjects = subjects + subject.getCode() + ":" + subject.getName();
-            }
-            line = line + subjects;
-        }
-        return line;
-    }
-
-    // Turns one session into one line of text.
-    public String sessionToLine(Session session) {
-        String type;
-        if (session instanceof ExamPrepSession) {
-            type = "EXAM_PREP";
-        } else if (session instanceof GroupSession) {
-            type = "GROUP";
-        } else {
-            type = "ONE_TO_ONE";
-        }
-
-        // Join the tutee IDs with commas, e.g. "3,4".
-        String tuteeIds = "";
-        for (Tutee tutee : session.getTutees()) {
-            if (!tuteeIds.equals("")) {
-                tuteeIds = tuteeIds + ",";
-            }
-            tuteeIds = tuteeIds + tutee.getId();
-        }
-
-        String line = type + "|"
-                + session.getId() + "|"
-                + session.getStatus() + "|"
-                + session.getTutor().getId() + "|"
-                + session.getSubject().getCode() + "|"
-                + session.getSubject().getName() + "|"
-                + session.getSlot().getDay() + "|"
-                + session.getSlot().getStartTime() + "|"
-                + session.getSlot().getEndTime() + "|"
-                + tuteeIds;
-
-        // Extra fields that only some session types have.
-        if (session instanceof GroupSession) {
-            GroupSession group = (GroupSession) session;
-            line = line + "|" + group.getMaxSize();
-        } else if (session instanceof ExamPrepSession) {
-            ExamPrepSession exam = (ExamPrepSession) session;
-            String topics = "";
-            for (String topic : exam.getTopics()) {
-                if (!topics.equals("")) {
-                    topics = topics + ";";
-                }
-                topics = topics + topic;
-            }
-            line = line + "|" + exam.getExamDate() + "|" + topics;
-        }
-        return line;
     }
 
     // ===================== LOADING =====================
@@ -163,13 +91,13 @@ public class DataStore {
         Matcher matcher = new Matcher();
         loadedUsers = new ArrayList<>();
 
-        // A map from ID to user, so sessions can quickly find their tutor and tutees.
+        // A map from ID to user, so sessions can find their tutor and tutees.
         Map<Integer, User> usersById = new HashMap<>();
 
         // 1. Load users first, because sessions need them.
         for (String line : readLines(USERS_FILE)) {
             try {
-                User user = lineToUser(line);
+                User user = (User) readerFor(line, USER_READERS).fromFileString(line);
                 loadedUsers.add(user);
                 usersById.put(user.getId(), user);
                 if (user instanceof Tutor) {
@@ -181,10 +109,11 @@ public class DataStore {
             }
         }
 
-        // 2. Then load sessions.
+        // 2. Then load sessions, which link back to the users by ID.
+        Session.setKnownUsers(usersById);
         for (String line : readLines(SESSIONS_FILE)) {
             try {
-                Session session = lineToSession(line, usersById);
+                Session session = (Session) readerFor(line, SESSION_READERS).fromFileString(line);
                 matcher.addSession(session);
             } catch (Exception e) {
                 System.out.println("Skipping bad session line: " + line);
@@ -194,90 +123,14 @@ public class DataStore {
         return matcher;
     }
 
-    // Builds a Tutor or Tutee from one line of users.txt.
-    public User lineToUser(String line) {
-        // The -1 keeps empty fields at the end of the line (e.g. a tutee with no subjects).
-        String[] parts = line.split("\\|", -1);
-
-        String role = parts[0];
-        int id = Integer.parseInt(parts[1]);
-        String name = parts[2];
-        String email = parts[3];
-        String passwordHash = parts[4];
-
-        if (role.equals("TUTOR")) {
-            Tutor tutor = new Tutor(id, name, email, passwordHash);
-            // parts[5] looks like "CS213:Object-Oriented Programming;MATH141:Calculus"
-            if (parts.length > 5 && !parts[5].equals("")) {
-                String[] subjects = parts[5].split(";");
-                for (String subjectText : subjects) {
-                    String[] codeAndName = subjectText.split(":");
-                    tutor.addSubject(new Subject(codeAndName[0], codeAndName[1]));
-                }
-            }
-            return tutor;
-        } else if (role.equals("TUTEE")) {
-            return new Tutee(id, name, email, passwordHash);
-        } else {
-            throw new IllegalArgumentException("Unknown role: " + role);
+    // Picks the reader for a line by the word before the first "|".
+    private Savable readerFor(String line, Map<String, Savable> readers) {
+        String type = line.split("\\|", 2)[0];
+        Savable reader = readers.get(type);
+        if (reader == null) {
+            throw new IllegalArgumentException("Unknown type: " + type);
         }
-    }
-
-    // Builds a session from one line of sessions.txt.
-    public Session lineToSession(String line, Map<Integer, User> usersById) {
-        String[] parts = line.split("\\|", -1);
-
-        String type = parts[0];
-        int id = Integer.parseInt(parts[1]);
-        String status = parts[2];
-        int tutorId = Integer.parseInt(parts[3]);
-        Subject subject = new Subject(parts[4], parts[5]);
-        TimeSlot slot = new TimeSlot(parts[6], parts[7], parts[8]);
-        String tuteeIds = parts[9];
-
-        User tutorUser = usersById.get(tutorId);
-        if (!(tutorUser instanceof Tutor)) {
-            throw new IllegalArgumentException("No tutor with ID " + tutorId);
-        }
-        Tutor tutor = (Tutor) tutorUser;
-
-        // Make the right kind of session.
-        Session session;
-        if (type.equals("ONE_TO_ONE")) {
-            session = new OneToOneSession(id, status, tutor, subject, slot);
-        } else if (type.equals("GROUP")) {
-            int maxSize = Integer.parseInt(parts[10]);
-            session = new GroupSession(id, status, tutor, subject, slot, maxSize);
-        } else if (type.equals("EXAM_PREP")) {
-            LocalDate examDate = LocalDate.parse(parts[10]);
-            List<String> topics = new ArrayList<>();
-            if (!parts[11].equals("")) {
-                String[] topicArray = parts[11].split(";");
-                for (String topic : topicArray) {
-                    topics.add(topic);
-                }
-            }
-            session = new ExamPrepSession(id, status, tutor, subject, slot, examDate, topics);
-        } else {
-            throw new IllegalArgumentException("Unknown session type: " + type);
-        }
-
-        // Add the tutees back into the session.
-        if (!tuteeIds.equals("")) {
-            String[] idArray = tuteeIds.split(",");
-            for (String idText : idArray) {
-                User user = usersById.get(Integer.parseInt(idText));
-                if (user instanceof Tutee) {
-                    try {
-                        session.addTutee((Tutee) user);
-                    } catch (Exception e) {
-                        System.out.println("Could not add tutee " + idText + " to session " + id);
-                    }
-                }
-            }
-        }
-
-        return session;
+        return reader;
     }
 
     // Reads every line of a file in our folder.

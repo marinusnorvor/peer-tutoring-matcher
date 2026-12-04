@@ -23,6 +23,10 @@ public class Tutor extends User {
         }
     }
 
+    public void removeSubject(Subject s) {
+        subjects.remove(s);
+    }
+
     public List<Subject> getSubjects() {
         return subjects;
     }
@@ -43,5 +47,53 @@ public class Tutor extends User {
 
     public List<TimeSlot> getSlots() {
         return availability;
+    }
+
+    // Returns the tutor's own slot that equals the one given, or null if they have none.
+    public TimeSlot findSlot(TimeSlot slot) {
+        for (TimeSlot own : availability) {
+            if (own.equals(slot)) {
+                return own;
+            }
+        }
+        return null;
+    }
+
+    // ===================== Savable =====================
+    // TUTOR|id|name|email|passwordHash|subjects|slots
+    //   subjects: CS213:Object-Oriented Programming;MATH141:Calculus I
+    //   slots:    Monday,10:00,11:00;Tuesday,14:00,15:00
+
+    @Override
+    public String toFileString() {
+        List<String> subjectTexts = new ArrayList<>();
+        for (Subject s : subjects) {
+            subjectTexts.add(s.getCode() + ":" + s.getName());
+        }
+        List<String> slotTexts = new ArrayList<>();
+        for (TimeSlot t : availability) {
+            slotTexts.add(t.getDay() + "," + t.getStartTime() + "," + t.getEndTime());
+        }
+        return commonFields() + "|" + String.join(";", subjectTexts) + "|" + String.join(";", slotTexts);
+    }
+
+    @Override
+    public Tutor fromFileString(String line) {
+        String[] f = fields(line);
+        Tutor tutor = new Tutor(Integer.parseInt(f[1]), f[2], f[3], f[4]);
+
+        if (f.length > 5 && !f[5].isEmpty()) {
+            for (String text : f[5].split(";")) {
+                String[] codeAndName = text.split(":", 2);
+                tutor.addSubject(new Subject(codeAndName[0], codeAndName[1]));
+            }
+        }
+        if (f.length > 6 && !f[6].isEmpty()) {
+            for (String text : f[6].split(";")) {
+                String[] parts = text.split(",");
+                tutor.addSlot(new TimeSlot(parts[0], parts[1], parts[2]));
+            }
+        }
+        return tutor;
     }
 }
