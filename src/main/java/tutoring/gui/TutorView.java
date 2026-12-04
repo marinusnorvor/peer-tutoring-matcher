@@ -2,7 +2,9 @@ package tutoring.gui;
 
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -11,6 +13,8 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import tutoring.model.Session;
@@ -27,7 +31,7 @@ import java.util.List;
 /**
  * The screen a tutor sees after logging in. A tutor can:
  *   1. Add and remove the subjects they teach
- *   2. Add and remove their free times
+ *   2. Add and remove their free times (each one is cut into 30-minute slots)
  *   3. Open a group or exam prep session in one of their free times
  *   4. See their sessions and cancel one
  */
@@ -63,6 +67,7 @@ public class TutorView {
     private ListView<String> sessionList = new ListView<>();
     private List<Session> mySessions = new ArrayList<>();  // same order as sessionList
 
+    /** Shown at the top: green when something worked, red when it didn't. */
     private Label messageLabel = new Label();
 
     /**
@@ -80,6 +85,7 @@ public class TutorView {
     public void show(Stage stage) {
         // --- 1. Subjects ---
         subjectList.setPrefHeight(90);
+        subjectList.setPlaceholder(new Label("No subjects yet. Add one below."));
         codeField.setPromptText("Code, e.g. CS213");
         nameField.setPromptText("Name, e.g. Object-Oriented Programming");
         Button addSubjectButton = new Button("Add Subject");
@@ -88,11 +94,12 @@ public class TutorView {
         removeSubjectButton.setOnAction(e -> removeSubject());
 
         // --- 2. Free times ---
-        slotList.setPrefHeight(110);
+        slotList.setPrefHeight(130);
+        slotList.setPlaceholder(new Label("No free times yet. Add one below."));
         dayBox.getItems().addAll(DAYS);
         dayBox.setValue("Monday");
         startField.setPromptText("Start, e.g. 10:00");
-        endField.setPromptText("End, e.g. 11:00");
+        endField.setPromptText("End, e.g. 12:00");
         Button addSlotButton = new Button("Add Free Time");
         addSlotButton.setOnAction(e -> addSlot());
         Button removeSlotButton = new Button("Remove Selected Time");
@@ -111,36 +118,48 @@ public class TutorView {
 
         // --- 4. My sessions ---
         sessionList.setPrefHeight(120);
+        sessionList.setPlaceholder(new Label("No sessions yet."));
         Button cancelButton = new Button("Cancel Selected Session");
         cancelButton.setOnAction(e -> cancelSession());
 
+        // Top bar: welcome on the left, Log Out on the right
         Button logOutButton = new Button("Log Out");
         logOutButton.setOnAction(e -> onLogOut.run());
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox topBar = new HBox(10, new Label("Welcome, " + tutor.getName()), gap, logOutButton);
+
+        messageLabel.setWrapText(true);
+        messageLabel.setMaxWidth(Double.MAX_VALUE);
 
         VBox root = new VBox(8,
-                new HBox(10, new Label("Welcome, " + tutor.getName()), logOutButton),
+                topBar,
+                messageLabel,
                 new Separator(),
-                new Label("1. Subjects I teach"), subjectList,
+                heading("1. Subjects I teach"), subjectList,
                 new HBox(10, codeField, nameField),
                 new HBox(10, addSubjectButton, removeSubjectButton),
                 new Separator(),
-                new Label("2. My free times"), slotList,
+                heading("2. My free times (each one is a 30-minute session)"), slotList,
                 new HBox(10, dayBox, startField, endField),
                 new HBox(10, addSlotButton, removeSlotButton),
                 new Separator(),
-                new Label("3. Open a group or exam prep session"),
+                heading("3. Open a group or exam prep session"),
                 new HBox(10, typeBox, sessionSubjectBox, sessionSlotBox),
                 new HBox(10, maxSizeField, examDateField, topicsField),
                 createButton,
                 new Separator(),
-                new Label("4. My sessions"), sessionList, cancelButton,
-                messageLabel);
+                heading("4. My sessions"), sessionList, cancelButton);
         root.setPadding(new Insets(15));
 
         refreshAll();
 
+        // fitToWidth makes the lists stretch to the width of the window
+        ScrollPane scroll = new ScrollPane(root);
+        scroll.setFitToWidth(true);
+
         stage.setTitle("Peer Tutoring - Tutor");
-        stage.setScene(new Scene(new ScrollPane(root), 640, 720));
+        stage.setScene(new Scene(scroll, 640, 720));
         stage.show();
     }
 
@@ -150,26 +169,26 @@ public class TutorView {
         String code = codeField.getText().trim().toUpperCase();
         String name = nameField.getText().trim();
         if (code.isEmpty() || name.isEmpty()) {
-            messageLabel.setText("Please type the subject code and name.");
+            showMessage("Please type the subject code and name.", false);
             return;
         }
         tutor.addSubject(new Subject(code, name));
         matcher.updateTutor(tutor);
         codeField.clear();
         nameField.clear();
-        messageLabel.setText(code + " added.");
+        showMessage(code + " added. Tutees can now choose it.", true);
         refreshAll();
     }
 
     private void removeSubject() {
         Subject selected = subjectList.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            messageLabel.setText("Please select a subject to remove.");
+            showMessage("Please select a subject to remove.", false);
             return;
         }
         tutor.removeSubject(selected);
         matcher.updateTutor(tutor);
-        messageLabel.setText(selected.getCode() + " removed.");
+        showMessage(selected.getCode() + " removed.", true);
         refreshAll();
     }
 
@@ -177,29 +196,29 @@ public class TutorView {
 
     private void addSlot() {
         try {
-            tutor.addSlot(new TimeSlot(dayBox.getValue(), startField.getText(), endField.getText()));
+            tutor.addFreeTime(dayBox.getValue(), startField.getText(), endField.getText());
             startField.clear();
             endField.clear();
-            messageLabel.setText("Free time added.");
+            showMessage("Free time added and cut into 30-minute sessions.", true);
             refreshAll();
         } catch (IllegalArgumentException ex) {
             // e.g. a badly written time, or a time that overlaps another free time
-            messageLabel.setText(ex.getMessage());
+            showMessage(ex.getMessage(), false);
         }
     }
 
     private void removeSlot() {
         int index = slotList.getSelectionModel().getSelectedIndex();
         if (index < 0) {
-            messageLabel.setText("Please select a free time to remove.");
+            showMessage("Please select a free time to remove.", false);
             return;
         }
         try {
             matcher.removeFreeSlot(tutor, tutor.getSlots().get(index));
-            messageLabel.setText("Free time removed.");
+            showMessage("Free time removed.", true);
             refreshAll();
         } catch (Exception ex) {
-            messageLabel.setText(ex.getMessage());
+            showMessage(ex.getMessage(), false);
         }
     }
 
@@ -209,7 +228,7 @@ public class TutorView {
         Subject subject = sessionSubjectBox.getValue();
         TimeSlot slot = sessionSlotBox.getValue();
         if (subject == null || slot == null) {
-            messageLabel.setText("Please choose a subject and a free time.");
+            showMessage("Please choose a subject and a free time.", false);
             return;
         }
         try {
@@ -226,14 +245,14 @@ public class TutorView {
                 }
                 matcher.createExamPrepSession(tutor, subject, slot, examDate, topics);
             }
-            messageLabel.setText(typeBox.getValue() + " session opened on " + slot + ".");
+            showMessage(typeBox.getValue() + " session opened on " + slot + ". Tutees can now join it.", true);
             refreshAll();
         } catch (NumberFormatException ex) {
-            messageLabel.setText("Please type the group size as a number from 2 to 5.");
+            showMessage("Please type the group size as a number from 2 to 5.", false);
         } catch (java.time.format.DateTimeParseException ex) {
-            messageLabel.setText("Please write the exam date like 2026-12-10.");
+            showMessage("Please write the exam date like 2026-12-10.", false);
         } catch (Exception ex) {
-            messageLabel.setText(ex.getMessage());
+            showMessage(ex.getMessage(), false);
         }
     }
 
@@ -242,11 +261,15 @@ public class TutorView {
     private void cancelSession() {
         int index = sessionList.getSelectionModel().getSelectedIndex();
         if (index < 0) {
-            messageLabel.setText("Please select a session to cancel.");
+            showMessage("Please select a session to cancel.", false);
             return;
         }
-        matcher.cancelSession(mySessions.get(index));
-        messageLabel.setText("Session cancelled.");
+        if (!askYesNo("Cancel this session for everyone in it?")) {
+            return;
+        }
+        Session session = mySessions.get(index);
+        matcher.cancelSession(session);
+        showMessage("Session cancelled. " + session.getSlot() + " is free again.", true);
         refreshAll();
     }
 
@@ -258,8 +281,11 @@ public class TutorView {
         slotList.getItems().clear();
         sessionSlotBox.getItems().clear();
         for (TimeSlot slot : tutor.getSlots()) {
-            if (slot.isBooked()) {
-                slotList.getItems().add(slot + "  (booked)");
+            Session using = matcher.findSessionAt(slot);
+            if (using != null && using.maxParticipants() == 1 && !using.getTutees().isEmpty()) {
+                slotList.getItems().add(slot + "  (booked by " + using.getTutees().get(0).getName() + ")");
+            } else if (using != null) {
+                slotList.getItems().add(slot + "  (" + using.getTypeName() + " session)");
             } else {
                 slotList.getItems().add(slot + "  (free)");
                 sessionSlotBox.getItems().add(slot);
@@ -276,14 +302,38 @@ public class TutorView {
         }
     }
 
-    /** e.g. "GroupSession - CS213 - Tuesday 14:00-15:00 (60 min) - 2/5: Ama, Kwame" */
+    /** e.g. "Group - CS213 - Tuesday 14:00-14:30 (30 min) - 2/5: Ama, Kwame" */
     private String describe(Session s) {
         String names = "";
         for (Tutee t : s.getTutees()) {
             names = names.isEmpty() ? t.getName() : names + ", " + t.getName();
         }
-        return s.getClass().getSimpleName() + " - " + s.getSubject().getCode() + " - " + s.getSlot()
+        return s.getTypeName() + " - " + s.getSubject().getCode() + " - " + s.getSlot()
                 + " (" + s.durationMinutes() + " min) - " + s.getTutees().size() + "/" + s.maxParticipants()
                 + (names.isEmpty() ? "" : ": " + names);
+    }
+
+    /** A bold label for each section. */
+    private Label heading(String text) {
+        Label label = new Label(text);
+        label.setStyle("-fx-font-weight: bold;");
+        return label;
+    }
+
+    /** Shows a message at the top: green if it worked, red if it didn't. */
+    private void showMessage(String text, boolean ok) {
+        messageLabel.setText(text);
+        if (ok) {
+            messageLabel.setStyle("-fx-text-fill: #1d6b2a; -fx-background-color: #e3f6e5; -fx-padding: 6;");
+        } else {
+            messageLabel.setStyle("-fx-text-fill: #9b1c1c; -fx-background-color: #fde8e8; -fx-padding: 6;");
+        }
+    }
+
+    /** Shows an "Are you sure?" box. Returns true if the user clicks Yes. */
+    private boolean askYesNo(String question) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.YES, ButtonType.NO);
+        alert.setHeaderText(null);
+        return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
     }
 }
