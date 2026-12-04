@@ -24,11 +24,13 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-// The screen a tutor sees after logging in. A tutor can:
-//   1. Add and remove the subjects they teach
-//   2. Add and remove their free times
-//   3. Open a group or exam prep session in one of their free times
-//   4. See their sessions and cancel one
+/**
+ * The screen a tutor sees after logging in. A tutor can:
+ *   1. Add and remove the subjects they teach
+ *   2. Add and remove their free times
+ *   3. Open a group or exam prep session in one of their free times
+ *   4. See their sessions and cancel one
+ */
 public class TutorView {
 
     private static final String[] DAYS =
@@ -63,12 +65,18 @@ public class TutorView {
 
     private Label messageLabel = new Label();
 
+    /**
+     * @param tutor    the tutor who logged in
+     * @param matcher  where all the booking rules are
+     * @param onLogOut what to do when Log Out is clicked (LoginView passes in "show the login screen")
+     */
     public TutorView(Tutor tutor, Matcher matcher, Runnable onLogOut) {
         this.tutor = tutor;
         this.matcher = matcher;
         this.onLogOut = onLogOut;
     }
 
+    /** Builds the tutor screen and puts it in the window. */
     public void show(Stage stage) {
         // --- 1. Subjects ---
         subjectList.setPrefHeight(90);
@@ -242,7 +250,7 @@ public class TutorView {
         refreshAll();
     }
 
-    // Fills every list on the screen again from the tutor's current data.
+    /** Fills every list on the screen again from the tutor's current data. */
     private void refreshAll() {
         subjectList.getItems().setAll(tutor.getSubjects());
         sessionSubjectBox.getItems().setAll(tutor.getSubjects());
@@ -268,7 +276,7 @@ public class TutorView {
         }
     }
 
-    // e.g. "GroupSession - CS213 - Tuesday 14:00-15:00 (60 min) - 2/5: Ama, Kwame"
+    /** e.g. "GroupSession - CS213 - Tuesday 14:00-15:00 (60 min) - 2/5: Ama, Kwame" */
     private String describe(Session s) {
         String names = "";
         for (Tutee t : s.getTutees()) {

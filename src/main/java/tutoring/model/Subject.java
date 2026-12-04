@@ -1,10 +1,14 @@
 package tutoring.model;
 
-// A subject is a course topic that students can get help with, e.g. CS213.
+/** A subject is a course topic that students can get help with, e.g. CS213. */
 public class Subject {
     private String code;
     private String name;
 
+    /**
+     * @param code the course code, e.g. CS213
+     * @param name the full name, e.g. Object-Oriented Programming
+     */
     public Subject(String code, String name) {
         this.code = code;
         this.name = name;
@@ -18,8 +22,10 @@ public class Subject {
         return name;
     }
 
-    // Subjects are the same if their codes match (ignoring case),
-    // so "cs213" finds tutors of "CS213". Needed for Matcher's HashMap.
+    /**
+     * Subjects are the same if their codes match (ignoring case),
+     * so "cs213" finds tutors of "CS213". Needed for Matcher's HashMap.
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {

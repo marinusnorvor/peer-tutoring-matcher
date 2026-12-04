@@ -20,23 +20,25 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// Saves and loads the program data from text files, using the Savable interface.
-//
-// Two files are used, inside one folder:
-//   users.txt    -> one line per user    (written by User.toFileString())
-//   sessions.txt -> one line per session (written by Session.toFileString())
-//
-// Each line starts with a word that says what it is (TUTOR, TUTEE, ONE_TO_ONE, GROUP,
-// EXAM_PREP). When loading, DataStore looks that word up in a map to find an object of
-// the right class, and asks it to build a new object from the line with fromFileString().
-// DataStore does not need to know how any class lays out its fields: each class
-// saves and reads itself.
+/**
+ * Saves and loads the program data from text files, using the Savable interface.
+ *
+ * Two files are used, inside one folder:
+ *   users.txt    -> one line per user    (written by User.toFileString())
+ *   sessions.txt -> one line per session (written by Session.toFileString())
+ *
+ * Each line starts with a word that says what it is (TUTOR, TUTEE, ONE_TO_ONE, GROUP,
+ * EXAM_PREP). When loading, DataStore looks that word up in a map to find an object of
+ * the right class, and asks it to build a new object from the line with fromFileString().
+ * DataStore does not need to know how any class lays out its fields: each class
+ * saves and reads itself.
+ */
 public class DataStore {
 
     private static final String USERS_FILE = "users.txt";
     private static final String SESSIONS_FILE = "sessions.txt";
 
-    // One "reader" object per kind of line. Only fromFileString() is called on them.
+    /** One "reader" object per kind of line. Only fromFileString() is called on them. */
     private static final Map<String, Savable> USER_READERS = new HashMap<>();
     private static final Map<String, Savable> SESSION_READERS = new HashMap<>();
 
@@ -50,21 +52,26 @@ public class DataStore {
 
     private String folder;
 
-    // After loadAll() runs, this holds every user that was loaded.
+    /** After loadAll() runs, this holds every user that was loaded. */
     private List<User> loadedUsers = new ArrayList<>();
 
+    /** @param folder the folder that holds users.txt and sessions.txt, e.g. "data" */
     public DataStore(String folder) {
         this.folder = folder;
     }
 
-    // Returns the users that were read by the last call to loadAll().
+    /** Returns the users that were read by the last call to loadAll(). */
     public List<User> getUsers() {
         return loadedUsers;
     }
 
     // ===================== SAVING =====================
 
-    // Writes all users and all sessions to their files.
+    /**
+     * Writes all users and all sessions to their files, replacing what was there.
+     * Each object writes its own line with toFileString().
+     * If the files cannot be written, a message is printed and the program carries on.
+     */
     public void saveAll(List<User> users, List<Session> sessions) {
         new File(folder).mkdirs();
 
@@ -84,9 +91,11 @@ public class DataStore {
 
     // ===================== LOADING =====================
 
-    // Reads both files and returns a Matcher filled with the tutors and sessions.
-    // All users (tutors and tutees) can be got afterwards with getUsers().
-    // If the files do not exist yet (first run), you get an empty Matcher.
+    /**
+     * Reads both files and returns a Matcher filled with the tutors and sessions.
+     * All users (tutors and tutees) can be got afterwards with getUsers().
+     * If the files do not exist yet (first run), you get an empty Matcher.
+     */
     public Matcher loadAll() {
         Matcher matcher = new Matcher();
         loadedUsers = new ArrayList<>();
@@ -123,7 +132,7 @@ public class DataStore {
         return matcher;
     }
 
-    // Picks the reader for a line by the word before the first "|".
+    /** Picks the reader for a line by the word before the first "|". */
     private Savable readerFor(String line, Map<String, Savable> readers) {
         String type = line.split("\\|", 2)[0];
         Savable reader = readers.get(type);
@@ -133,9 +142,11 @@ public class DataStore {
         return reader;
     }
 
-    // Reads every line of a file in our folder.
-    // Blank lines and lines starting with # (comments) are skipped.
-    // If the file does not exist, an empty list is returned.
+    /**
+     * Reads every line of a file in our folder.
+     * Blank lines and lines starting with # (comments) are skipped.
+     * If the file does not exist, an empty list is returned.
+     */
     private List<String> readLines(String fileName) {
         List<String> lines = new ArrayList<>();
         File file = new File(folder, fileName);

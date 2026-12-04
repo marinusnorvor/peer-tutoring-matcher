@@ -21,11 +21,13 @@ import tutoring.service.Matcher;
 import java.util.ArrayList;
 import java.util.List;
 
-// The screen a tutee sees after logging in. A tutee can:
-//   1. Search for tutors by subject code
-//   2. Pick one of a tutor's free times and book a one-to-one session
-//   3. Join a group or exam prep session that still has space
-//   4. See their bookings and cancel one (or leave a group)
+/**
+ * The screen a tutee sees after logging in. A tutee can:
+ *   1. Search for tutors by subject code
+ *   2. Pick one of a tutor's free times and book a one-to-one session
+ *   3. Join a group or exam prep session that still has space
+ *   4. See their bookings and cancel one (or leave a group)
+ */
 public class TuteeView {
 
     private Tutee tutee;
@@ -50,13 +52,18 @@ public class TuteeView {
 
     private Label messageLabel = new Label();
 
+    /**
+     * @param tutee    the tutee who logged in
+     * @param matcher  where all the booking rules are
+     * @param onLogOut what to do when Log Out is clicked (LoginView passes in "show the login screen")
+     */
     public TuteeView(Tutee tutee, Matcher matcher, Runnable onLogOut) {
         this.tutee = tutee;
         this.matcher = matcher;
         this.onLogOut = onLogOut;
     }
 
-    // Builds the screen and shows it in the window.
+    /** Builds the screen and shows it in the window. */
     public void show(Stage stage) {
         // --- 1. Search ---
         subjectField.setPromptText("Subject code, e.g. CS213");
@@ -104,7 +111,7 @@ public class TuteeView {
         stage.show();
     }
 
-    // Shows the tutors and the open group sessions for the subject typed in.
+    /** Shows the tutors and the open group sessions for the subject typed in. */
     private void findTutors() {
         String code = subjectField.getText().trim();
         if (code.isEmpty()) {
@@ -128,7 +135,7 @@ public class TuteeView {
         }
     }
 
-    // Lists the selected tutor's free times that are not booked yet.
+    /** Lists the selected tutor's free times that are not booked yet. */
     private void showFreeTimes() {
         freeTimeList.getItems().clear();
         int index = tutorList.getSelectionModel().getSelectedIndex();
@@ -145,7 +152,7 @@ public class TuteeView {
         }
     }
 
-    // Books a one-to-one session with the selected tutor at the selected free time.
+    /** Books a one-to-one session with the selected tutor at the selected free time. */
     private void bookSession() {
         int index = tutorList.getSelectionModel().getSelectedIndex();
         TimeSlot slot = freeTimeList.getSelectionModel().getSelectedItem();
@@ -167,7 +174,7 @@ public class TuteeView {
         }
     }
 
-    // Joins the selected group or exam prep session.
+    /** Joins the selected group or exam prep session. */
     private void joinSession() {
         int index = openList.getSelectionModel().getSelectedIndex();
         if (index < 0) {
@@ -185,7 +192,7 @@ public class TuteeView {
         }
     }
 
-    // Cancels a one-to-one booking, or leaves a group / exam prep session.
+    /** Cancels a one-to-one booking, or leaves a group / exam prep session. */
     private void cancelBooking() {
         int index = bookingList.getSelectionModel().getSelectedIndex();
         if (index < 0) {
@@ -199,7 +206,7 @@ public class TuteeView {
         refreshBookings();
     }
 
-    // Group and exam prep sessions for the searched subject that still have space.
+    /** Group and exam prep sessions for the searched subject that still have space. */
     private void refreshOpenSessions() {
         openSessions.clear();
         openList.getItems().clear();
@@ -215,7 +222,7 @@ public class TuteeView {
         }
     }
 
-    // Fills the bookings list with this tutee's active sessions.
+    /** Fills the bookings list with this tutee's active sessions. */
     private void refreshBookings() {
         myBookings.clear();
         bookingList.getItems().clear();
@@ -225,14 +232,14 @@ public class TuteeView {
         }
     }
 
-    // e.g. "GroupSession - CS213 with Kofi Mensah - Tuesday 14:00-15:00 (60 min) - 2/5 places"
+    /** e.g. "GroupSession - CS213 with Kofi Mensah - Tuesday 14:00-15:00 (60 min) - 2/5 places" */
     private String describe(Session s) {
         return s.getClass().getSimpleName() + " - " + s.getSubject().getCode()
                 + " with " + s.getTutor().getName() + " - " + s.getSlot()
                 + " (" + s.durationMinutes() + " min) - " + s.getTutees().size() + "/" + s.maxParticipants() + " places";
     }
 
-    // Gets the tutor's own Subject object (with its full name) for the code typed in.
+    /** Gets the tutor's own Subject object (with its full name) for the code typed in. */
     private Subject findTutorSubject(Tutor tutor, String code) {
         for (Subject subject : tutor.getSubjects()) {
             if (subject.getCode().equalsIgnoreCase(code)) {

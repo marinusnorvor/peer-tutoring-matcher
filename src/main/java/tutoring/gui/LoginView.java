@@ -18,8 +18,10 @@ import tutoring.service.Matcher;
 
 import java.util.List;
 
-// The first screen: log in, or register a new tutor or tutee account.
-// Tutors then go to TutorView and tutees to TuteeView.
+/**
+ * The first screen: log in, or register a new tutor or tutee account.
+ * Tutors then go to TutorView and tutees to TuteeView.
+ */
 public class LoginView {
 
     private List<User> users;
@@ -37,11 +39,16 @@ public class LoginView {
 
     private Label messageLabel = new Label();
 
+    /**
+     * @param users   every user loaded at start-up; new accounts are added to this list
+     * @param matcher the matcher shared by the whole app
+     */
     public LoginView(List<User> users, Matcher matcher) {
         this.users = users;
         this.matcher = matcher;
     }
 
+    /** Builds the login and register form and puts it in the window. */
     public void show(Stage stage) {
         // --- Log in ---
         emailField.setPromptText("Email");
@@ -92,8 +99,10 @@ public class LoginView {
         }
     }
 
-    // Tutors see the tutor screen, tutees see the tutee screen.
-    // Log Out on either screen brings back a fresh login screen.
+    /**
+     * Tutors see the tutor screen, tutees see the tutee screen.
+     * Log Out on either screen brings back a fresh login screen.
+     */
     private void openHomeScreen(Stage stage, User user) {
         Runnable logOut = () -> new LoginView(users, matcher).show(stage);
         if (user instanceof Tutor) {
@@ -103,7 +112,7 @@ public class LoginView {
         }
     }
 
-    // Finds the user with this email and checks the password.
+    /** Finds the user with this email and checks the password. */
     public User login(String email, String password) throws InvalidLoginException {
         for (User user : users) {
             if (user.getEmail().equalsIgnoreCase(email)) {
@@ -116,7 +125,7 @@ public class LoginView {
         throw new InvalidLoginException("No account with that email.");
     }
 
-    // Makes a new account. The email must not be used already.
+    /** Makes a new account. The email must not be used already. */
     public User register(String name, String email, String password, String role) {
         if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
             throw new IllegalArgumentException("Please fill in your name, email and password.");

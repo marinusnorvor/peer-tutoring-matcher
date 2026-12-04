@@ -18,27 +18,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-// The Matcher holds all the booking rules. The screens only call these methods,
-// so every rule lives in one place and can be tested without the GUI.
-//
-// Booking a session always does two checks (from our use case diagram):
-//   1. Check availability - the tutor teaches the subject, has that free slot,
-//      and the slot is not already booked; the tutee has no clash at that time.
-//   2. Validate booking   - the session's own validate() rule must pass.
+/**
+ * The Matcher holds all the booking rules. The screens only call these methods,
+ * so every rule lives in one place and can be tested without the GUI.
+ *
+ * Booking a session always does two checks (from our use case diagram):
+ *   1. Check availability - the tutor teaches the subject, has that free slot,
+ *      and the slot is not already booked; the tutee has no clash at that time.
+ *   2. Validate booking   - the session's own validate() rule must pass.
+ */
 public class Matcher {
 
-    // Map: look up the tutors for a subject in one step.
+    /** Map: subject -> the tutors who teach it. Finding tutors is one get(), no looping through everyone. */
     private Map<Subject, List<Tutor>> tutorsBySubject = new HashMap<>();
 
-    // List: every session, kept in the order it was made.
+    /** List: every session in the order it was made, which is also the order they are saved in. */
     private List<Session> sessions = new ArrayList<>();
 
-    // Set: the time slots that are currently booked (each slot at most once).
+    /** Set: the slots that are taken right now. A slot can only be in here once. */
     private Set<TimeSlot> bookedSlots = new HashSet<>();
 
     // ===================== Tutors =====================
 
-    // Adds a tutor under every subject they can teach.
+    /** Adds a tutor under every subject they can teach. */
     public void registerTutor(Tutor t) {
         for (Subject s : t.getSubjects()) {
             List<Tutor> tutors = tutorsBySubject.get(s);
@@ -52,7 +54,7 @@ public class Matcher {
         }
     }
 
-    // Call this after a tutor adds or removes a subject, so searches stay correct.
+    /** Call this after a tutor adds or removes a subject, so searches stay correct. */
     public void updateTutor(Tutor t) {
         for (List<Tutor> tutors : tutorsBySubject.values()) {
             tutors.remove(t);
@@ -60,7 +62,12 @@ public class Matcher {
         registerTutor(t);
     }
 
-    // All tutors who teach this subject (an empty list if none).
+    /**
+     * All tutors who teach this subject.
+     *
+     * @param s the subject to search for; only the code matters, so new Subject("CS213", "") works
+     * @return a new list (empty if nobody teaches it), so changing it does not change the Matcher
+     */
     public List<Tutor> findTutors(Subject s) {
         List<Tutor> tutors = tutorsBySubject.get(s);
         if (tutors == null) {
@@ -69,7 +76,11 @@ public class Matcher {
         return new ArrayList<>(tutors);
     }
 
-    // A tutor can remove a free time, but not one that is already booked.
+    /**
+     * A tutor can remove a free time, but not one that is already booked.
+     *
+     * @throws BookingConflictException if a session is using that slot
+     */
     public void removeFreeSlot(Tutor tutor, TimeSlot slot) throws BookingConflictException {
         TimeSlot own = tutor.findSlot(slot);
         if (own != null && bookedSlots.contains(own)) {
@@ -80,7 +91,16 @@ public class Matcher {
 
     // ===================== Booking =====================
 
-    // A tutee books a one-to-one session in one of the tutor's free slots.
+    /**
+     * A tutee books a one-to-one session in one of the tutor's free slots.
+     * This is the main booking journey: check availability, make the session,
+     * validate it, then save it in the list and mark the slot as booked.
+     *
+     * @param slot the time wanted; it is matched to the tutor's own slot with the same time
+     * @return the new session
+     * @throws BookingConflictException if the tutor does not teach the subject, is not free
+     *         or already booked then, or if the tutee already has a session at that time
+     */
     public Session bookSession(Tutee tutee, Tutor tutor, Subject subject, TimeSlot slot)
             throws BookingConflictException {
         TimeSlot freeSlot = checkTutorIsFree(tutor, subject, slot);
@@ -96,7 +116,13 @@ public class Matcher {
         return session;
     }
 
-    // A tutor opens a group session in one of their free slots. Tutees join it later.
+    /**
+     * A tutor opens a group session in one of their free slots. Tutees join it later.
+     *
+     * @param maxSize how many tutees can join (2-5)
+     * @return the new, empty group session
+     * @throws BookingConflictException if the tutor does not teach the subject or the slot is not free
+     */
     public Session createGroupSession(Tutor tutor, Subject subject, TimeSlot slot, int maxSize)
             throws BookingConflictException {
         TimeSlot freeSlot = checkTutorIsFree(tutor, subject, slot);
@@ -105,7 +131,12 @@ public class Matcher {
         return session;
     }
 
-    // A tutor opens an exam prep session in one of their free slots.
+    /**
+     * A tutor opens an exam prep session in one of their free slots.
+     *
+     * @return the new, empty exam prep session
+     * @throws BookingConflictException if the tutor does not teach the subject or the slot is not free
+     */
     public Session createExamPrepSession(Tutor tutor, Subject subject, TimeSlot slot,
                                          LocalDate examDate, List<String> topics)
             throws BookingConflictException {
@@ -115,8 +146,13 @@ public class Matcher {
         return session;
     }
 
-    // A tutee joins a group or exam prep session.
-    // If it is full, Session.addTutee() throws a SessionFullException.
+    /**
+     * A tutee joins a group or exam prep session.
+     *
+     * @throws BookingConflictException if the session was cancelled, the tutee is already in it,
+     *         or the tutee has another session at that time
+     * @throws tutoring.exception.SessionFullException if there are no places left
+     */
     public void joinSession(Tutee tutee, Session session) throws BookingConflictException {
         if (session.isCancelled()) {
             throw new BookingConflictException("This session has been cancelled.");
@@ -133,8 +169,10 @@ public class Matcher {
         }
     }
 
-    // Group and exam prep sessions that still have space, for one subject
-    // (or for every subject if subject is null).
+    /**
+     * Group and exam prep sessions that still have space, for one subject
+     * (or for every subject if subject is null).
+     */
     public List<Session> findOpenSessions(Subject subject) {
         List<Session> open = new ArrayList<>();
         for (Session s : sessions) {
@@ -148,8 +186,10 @@ public class Matcher {
 
     // ===================== Cancelling =====================
 
-    // A tutee cancels: a one-to-one session is cancelled completely,
-    // but leaving a group only takes that tutee out, so the group still runs.
+    /**
+     * A tutee cancels: a one-to-one session is cancelled completely,
+     * but leaving a group only takes that tutee out, so the group still runs.
+     */
     public void cancelBooking(Tutee tutee, Session session) {
         if (session.maxParticipants() == 1) {
             cancelSession(session);
@@ -158,7 +198,7 @@ public class Matcher {
         }
     }
 
-    // Cancels a whole session (used by the tutor) and frees its time slot.
+    /** Cancels a whole session (used by the tutor) and frees its time slot. */
     public void cancelSession(Session s) {
         s.cancel();
         bookedSlots.remove(s.getSlot());
@@ -166,7 +206,7 @@ public class Matcher {
 
     // ===================== Other =====================
 
-    // Adds an existing session, e.g. one loaded from a file by DataStore.
+    /** Adds an existing session, e.g. one loaded from a file by DataStore. */
     public void addSession(Session s) {
         sessions.add(s);
         if (!s.isCancelled()) {
@@ -183,7 +223,7 @@ public class Matcher {
         return bookedSlots;
     }
 
-    // Check availability for the tutor. Returns the tutor's own slot object.
+    /** Check availability for the tutor. Returns the tutor's own slot object. */
     private TimeSlot checkTutorIsFree(Tutor tutor, Subject subject, TimeSlot slot)
             throws BookingConflictException {
         if (!tutor.canTeach(subject)) {
@@ -199,7 +239,7 @@ public class Matcher {
         return own;
     }
 
-    // Check availability for the tutee: no other session of theirs at an overlapping time.
+    /** Check availability for the tutee: no other session of theirs at an overlapping time. */
     private void checkTuteeIsFree(Tutee tutee, TimeSlot slot) throws BookingConflictException {
         for (Session s : tutee.viewBookings()) {
             if (s.getSlot().overlaps(slot)) {
@@ -208,7 +248,7 @@ public class Matcher {
         }
     }
 
-    // One more than the biggest session ID so far.
+    /** One more than the biggest session ID so far. */
     private int nextId() {
         int max = 0;
         for (Session s : sessions) {

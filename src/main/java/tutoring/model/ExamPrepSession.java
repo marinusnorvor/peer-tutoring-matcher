@@ -5,12 +5,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-// A longer revision session before an exam, covering a list of topics.
+/** A longer revision session before an exam, covering a list of topics. */
 public class ExamPrepSession extends Session {
     private static final int MAX_PARTICIPANTS = 10;
     private LocalDate examDate;
     private List<String> topics;
 
+    /**
+     * @param examDate the day of the exam the session prepares for
+     * @param topics   what the session will cover, e.g. Inheritance, Polymorphism
+     */
     public ExamPrepSession(int id, String status, Tutor tutor, Subject subject, TimeSlot slot,
                            LocalDate examDate, List<String> topics) {
         super(id, status, tutor, subject, slot);

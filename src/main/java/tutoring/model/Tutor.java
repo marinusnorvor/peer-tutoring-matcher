@@ -3,11 +3,12 @@ package tutoring.model;
 import java.util.ArrayList;
 import java.util.List;
 
-// A tutor is a student who teaches sessions.
+/** A tutor is a student who teaches sessions. */
 public class Tutor extends User {
     private List<Subject> subjects = new ArrayList<>();
     private List<TimeSlot> availability = new ArrayList<>();
 
+    /** Makes a tutor. Subjects and free times are added afterwards. */
     public Tutor(int id, String name, String email, String passwordHash) {
         super(id, name, email, passwordHash);
     }
@@ -17,12 +18,14 @@ public class Tutor extends User {
         return "Tutor";
     }
 
+    /** Adds a subject the tutor can teach. Adding the same subject twice does nothing. */
     public void addSubject(Subject s) {
         if (!subjects.contains(s)) {
             subjects.add(s);
         }
     }
 
+    /** Stops teaching a subject. Call Matcher.updateTutor() after this so searches stay right. */
     public void removeSubject(Subject s) {
         subjects.remove(s);
     }
@@ -31,12 +34,15 @@ public class Tutor extends User {
         return subjects;
     }
 
+    /** True if the tutor has this subject (compared by code, see Subject.equals()). */
     public boolean canTeach(Subject s) {
         return subjects.contains(s);
     }
 
-    // Adds a free time. A tutor cannot be free twice at the same moment,
-    // so a slot that overlaps one they already have is refused.
+    /**
+     * Adds a free time. A tutor cannot be free twice at the same moment,
+     * so a slot that overlaps one they already have is refused.
+     */
     public void addSlot(TimeSlot slot) {
         for (TimeSlot own : availability) {
             if (own.overlaps(slot)) {
@@ -46,6 +52,7 @@ public class Tutor extends User {
         availability.add(slot);
     }
 
+    /** Removes the free time with the same day and times, if the tutor has it. */
     public void removeSlot(TimeSlot slot) {
         TimeSlot own = findSlot(slot);
         if (own != null) {
@@ -57,7 +64,9 @@ public class Tutor extends User {
         return availability;
     }
 
-    // Returns the tutor's own slot with the same time as the one given, or null if they have none.
+    /**
+     * Returns the tutor's own slot with the same time as the one given, or null if they have none.
+     */
     public TimeSlot findSlot(TimeSlot slot) {
         for (TimeSlot own : availability) {
             if (own.sameTime(slot)) {
