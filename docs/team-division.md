@@ -1,6 +1,6 @@
 # OOP Project – Division of Work (4 People)
 
-## 1. People and Time Slots — Yatra
+## 1. People and Time Slots — Yayra
 
 - **User** (abstract class)
 - **Tutor**
@@ -49,9 +49,10 @@
 
 ## Integration notes (before submission)
 
-At integration time some parts were still empty on `main`, so they were completed by Marinus to get the project compiling and running:
+At integration time some parts were still empty on `main`, so Marinus completed them to get the project compiling and running:
 
 - **Session classes** (Yacine's PR #6) were merged as written, then changed to use `Tutor`, `Subject` and `TimeSlot` objects as in the class diagram, so they work with saving and loading.
-- **Subject, TimeSlot, BookingConflictException** come from Yacine's commit on the `session-classes` branch; `equals()`/`hashCode()`, `release()` and the time-overlap check were added.
-- **Matcher, Tutor/Tutee methods, LoginView, TutorView, InvalidLoginException** were still empty and were written during integration.
-- Added `pom.xml` (JavaFX + JUnit 5) and Session and Matcher tests.
+- **Subject, TimeSlot, BookingConflictException** come from Yacine's commit on the `session-classes` branch. `equals()`/`hashCode()` for Subject, the time checks and `release()` for TimeSlot were added.
+- **Matcher, the Tutor/Tutee methods, LoginView, TutorView and InvalidLoginException** were still empty and were written during integration, together with the booking rules (check availability, validate booking, joining groups) and registration.
+- **Savable** is now implemented by User, Tutor, Tutee and the three session types, and DataStore saves and loads through it.
+- Added `pom.xml` (JavaFX + JUnit 5), `Launcher`, the README, and Session and Matcher tests.

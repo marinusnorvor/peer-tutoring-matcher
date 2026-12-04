@@ -18,7 +18,9 @@ Sessions are kept in a `List` because:
 
 ## Set — `Set<TimeSlot> bookedSlots`
 
-A time slot can only be booked once, and a `Set` does not allow duplicates. Before a new booking is made, we check `bookedSlots.contains(slot)`. If it is already in the set, the slot is taken and a `BookingConflictException` is thrown. This makes "no double booking" a rule the collection enforces for us.
+A time slot can only be booked once, and a `Set` does not allow duplicates. Before a new booking is made, `Matcher` checks `bookedSlots.contains(slot)`. If the slot is already in the set, it is taken and a `BookingConflictException` is thrown. When a session is cancelled, its slot is removed from the set so it can be booked again.
+
+Each tutor has their own `TimeSlot` objects, so `TimeSlot` does not override `equals()`. This means the set holds each tutor's actual slot objects: Kofi's Monday 10:00 and Esi's Monday 10:00 are two different entries, and booking one does not block the other.
 
 ## Also used in `DataStore`
 
